@@ -1,0 +1,434 @@
+{
+    "0": {
+        "crop": "Apple",
+        "disease": "Black_rot"
+    },
+    "1": {
+        "crop": "Apple",
+        "disease": "Cedar_rust"
+    },
+    "2": {
+        "crop": "Apple",
+        "disease": "Scab"
+    },
+    "3": {
+        "crop": "Arecanut",
+        "disease": "Bud_Borer"
+    },
+    "4": {
+        "crop": "Arecanut",
+        "disease": "Healthy_foot"
+    },
+    "5": {
+        "crop": "Arecanut",
+        "disease": "Healthy_Leaf"
+    },
+    "6": {
+        "crop": "Arecanut",
+        "disease": "Healthy_Nut"
+    },
+    "7": {
+        "crop": "Arecanut",
+        "disease": "Healthy_Trunk"
+    },
+    "8": {
+        "crop": "Arecanut",
+        "disease": "Mahali_Koleroga"
+    },
+    "9": {
+        "crop": "Arecanut",
+        "disease": "Stem_bleeding"
+    },
+    "10": {
+        "crop": "Arecanut",
+        "disease": "Stem_Cracking"
+    },
+    "11": {
+        "crop": "Arecanut",
+        "disease": "Yellow_Leaf_Disease"
+    },
+    "12": {
+        "crop": "Banana",
+        "disease": "Cordana"
+    },
+    "13": {
+        "crop": "Banana",
+        "disease": "Healthy"
+    },
+    "14": {
+        "crop": "Banana",
+        "disease": "Pestalotiopsis"
+    },
+    "15": {
+        "crop": "Banana",
+        "disease": "Sigatoka"
+    },
+    "16": {
+        "crop": "Chilli",
+        "disease": "Anthracnos"
+    },
+    "17": {
+        "crop": "Chilli",
+        "disease": "Damping_Off"
+    },
+    "18": {
+        "crop": "Chilli",
+        "disease": "Healthy"
+    },
+    "19": {
+        "crop": "Chilli",
+        "disease": "Leaf_Curl_Virus"
+    },
+    "20": {
+        "crop": "Chilli",
+        "disease": "Leaf_Spot"
+    },
+    "21": {
+        "crop": "Chilli",
+        "disease": "Veinal_Mottle_Virus"
+    },
+    "22": {
+        "crop": "Chilli",
+        "disease": "Whitefly"
+    },
+    "23": {
+        "crop": "Chilli",
+        "disease": "Yellowish"
+    },
+    "24": {
+        "crop": "Coconut",
+        "disease": "CCI_Caterpillars"
+    },
+    "25": {
+        "crop": "Coconut",
+        "disease": "CCI_Leaflets"
+    },
+    "26": {
+        "crop": "Coconut",
+        "disease": "Healthy_Leaves"
+    },
+    "27": {
+        "crop": "Coconut",
+        "disease": "WCLWD_DryingofLeaflets"
+    },
+    "28": {
+        "crop": "Coconut",
+        "disease": "WCLWD_Flaccidity"
+    },
+    "29": {
+        "crop": "Coconut",
+        "disease": "WCLWD_Yellowing"
+    },
+    "30": {
+        "crop": "Corn",
+        "disease": "Cercospora_Gray_Leaf_Spot"
+    },
+    "31": {
+        "crop": "Corn",
+        "disease": "Common_rust"
+    },
+    "32": {
+        "crop": "Corn",
+        "disease": "Healthy"
+    },
+    "33": {
+        "crop": "Corn",
+        "disease": "Northern_Leaf_Blight"
+    },
+    "34": {
+        "crop": "Cotton",
+        "disease": "Bacterial_blight"
+    },
+    "35": {
+        "crop": "Cotton",
+        "disease": "Curl_virus"
+    },
+    "36": {
+        "crop": "Cotton",
+        "disease": "Fussarium_wilt"
+    },
+    "37": {
+        "crop": "Cotton",
+        "disease": "Healthy"
+    },
+    "38": {
+        "crop": "Grapes",
+        "disease": "Black_Measles"
+    },
+    "39": {
+        "crop": "Grapes",
+        "disease": "Black_rot"
+    },
+    "40": {
+        "crop": "Grapes",
+        "disease": "Healthy"
+    },
+    "41": {
+        "crop": "Grapes",
+        "disease": "Leaf_blight_(Isariopsis_Leaf_Spot)"
+    },
+    "42": {
+        "crop": "Mango",
+        "disease": "Anthracnose"
+    },
+    "43": {
+        "crop": "Mango",
+        "disease": "Bacterial_Canker"
+    },
+    "44": {
+        "crop": "Mango",
+        "disease": "Cutting_Weevil"
+    },
+    "45": {
+        "crop": "Mango",
+        "disease": "Die_Back"
+    },
+    "46": {
+        "crop": "Mango",
+        "disease": "Gall_Midge"
+    },
+    "47": {
+        "crop": "Mango",
+        "disease": "Healthy"
+    },
+    "48": {
+        "crop": "Mango",
+        "disease": "Powdery_Mildew"
+    },
+    "49": {
+        "crop": "Mango",
+        "disease": "Sooty_Mould"
+    },
+    "50": {
+        "crop": "Onion",
+        "disease": "Alternaria_D"
+    },
+    "51": {
+        "crop": "Onion",
+        "disease": "Botrytis_Leaf_Blight"
+    },
+    "52": {
+        "crop": "Onion",
+        "disease": "Bulb_blight-D"
+    },
+    "53": {
+        "crop": "Onion",
+        "disease": "Bulb_Rot"
+    },
+    "54": {
+        "crop": "Onion",
+        "disease": "Caterpillar-P"
+    },
+    "55": {
+        "crop": "Onion",
+        "disease": "Downy_mildew"
+    },
+    "56": {
+        "crop": "Onion",
+        "disease": "Fusarium-D"
+    },
+    "57": {
+        "crop": "Onion",
+        "disease": "Healthy_leaves"
+    },
+    "58": {
+        "crop": "Onion",
+        "disease": "Iris_yellow_virus_augment"
+    },
+    "59": {
+        "crop": "Onion",
+        "disease": "Onion"
+    },
+    "60": {
+        "crop": "Onion",
+        "disease": "Purple_blotch"
+    },
+    "61": {
+        "crop": "Onion",
+        "disease": "Rust"
+    },
+    "62": {
+        "crop": "Onion",
+        "disease": "stemphylium_Leaf_Blight"
+    },
+    "63": {
+        "crop": "Onion",
+        "disease": "Virosis-D"
+    },
+    "64": {
+        "crop": "Onion",
+        "disease": "Xanthomonas_Leaf_Blight"
+    },
+    "65": {
+        "crop": "Orange",
+        "disease": "Haunglongbing_(Citrus_greening)"
+    },
+    "66": {
+        "crop": "Papaya",
+        "disease": "Bacterial_Blight"
+    },
+    "67": {
+        "crop": "Papaya",
+        "disease": "Carica_Insect_Hole"
+    },
+    "68": {
+        "crop": "Papaya",
+        "disease": "Healthy_leaf"
+    },
+    "69": {
+        "crop": "Papaya",
+        "disease": "Yellow_Necrotic_Spots_Holes"
+    },
+    "70": {
+        "crop": "Pepper",
+        "disease": "Bacterial_spot"
+    },
+    "71": {
+        "crop": "Pepper",
+        "disease": "Healthy"
+    },
+    "72": {
+        "crop": "Pomegranate",
+        "disease": "Alternaria"
+    },
+    "73": {
+        "crop": "Pomegranate",
+        "disease": "Anthracnose"
+    },
+    "74": {
+        "crop": "Pomegranate",
+        "disease": "Bacterial_Blight"
+    },
+    "75": {
+        "crop": "Pomegranate",
+        "disease": "Cercospora"
+    },
+    "76": {
+        "crop": "Pomegranate",
+        "disease": "Healthy"
+    },
+    "77": {
+        "crop": "Potato",
+        "disease": "Early_blight"
+    },
+    "78": {
+        "crop": "Potato",
+        "disease": "Healthy"
+    },
+    "79": {
+        "crop": "Potato",
+        "disease": "Late_blight"
+    },
+    "80": {
+        "crop": "Rice",
+        "disease": "Bacterial_leaf_blight"
+    },
+    "81": {
+        "crop": "Rice",
+        "disease": "Brown_spot"
+    },
+    "82": {
+        "crop": "Rice",
+        "disease": "Healthy"
+    },
+    "83": {
+        "crop": "Rice",
+        "disease": "Leaf_blast"
+    },
+    "84": {
+        "crop": "Rice",
+        "disease": "Leaf_scald"
+    },
+    "85": {
+        "crop": "Rice",
+        "disease": "Narrow_brown_spot"
+    },
+    "86": {
+        "crop": "Soybean",
+        "disease": "Healthy"
+    },
+    "87": {
+        "crop": "Strawberry",
+        "disease": "Healthy"
+    },
+    "88": {
+        "crop": "Strawberry",
+        "disease": "Leaf_scorch"
+    },
+    "89": {
+        "crop": "Sugarcane",
+        "disease": "Healthy"
+    },
+    "90": {
+        "crop": "Sugarcane",
+        "disease": "Mosaic"
+    },
+    "91": {
+        "crop": "Sugarcane",
+        "disease": "RedRot"
+    },
+    "92": {
+        "crop": "Sugarcane",
+        "disease": "Rust"
+    },
+    "93": {
+        "crop": "Sugarcane",
+        "disease": "Yellow"
+    },
+    "94": {
+        "crop": "Tomato",
+        "disease": "Bacterial_spot"
+    },
+    "95": {
+        "crop": "Tomato",
+        "disease": "Blight"
+    },
+    "96": {
+        "crop": "Tomato",
+        "disease": "Early_blight"
+    },
+    "97": {
+        "crop": "Tomato",
+        "disease": "Healthy"
+    },
+    "98": {
+        "crop": "Tomato",
+        "disease": "Late_blight"
+    },
+    "99": {
+        "crop": "Tomato",
+        "disease": "Leaf_Mold"
+    },
+    "100": {
+        "crop": "Tomato",
+        "disease": "Septoria_leaf_spot"
+    },
+    "101": {
+        "crop": "Tomato",
+        "disease": "Spider_mites_Two_spotted"
+    },
+    "102": {
+        "crop": "Tomato",
+        "disease": "Target_Spot"
+    },
+    "103": {
+        "crop": "Tomato",
+        "disease": "Tomato_mosaic_virus"
+    },
+    "104": {
+        "crop": "Tomato",
+        "disease": "Tomato_Yellow_Leaf_Curl_Virus"
+    },
+    "105": {
+        "crop": "Wheat",
+        "disease": "Healthy"
+    },
+    "106": {
+        "crop": "Wheat",
+        "disease": "Septoria"
+    },
+    "107": {
+        "crop": "Wheat",
+        "disease": "Stripe_rust"
+    }
+}
