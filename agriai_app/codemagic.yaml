@@ -10,14 +10,14 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: |
-          flutter packages pub get
+          cd agriai_app && flutter packages pub get
       - name: Install CocoaPods
         script: |
-          cd ios && pod install
+          cd agriai_app/ios && pod install
       - name: Build iOS App (.ipa)
         script: |
-          flutter build ipa --no-codesign
+          cd agriai_app && flutter build ipa --no-codesign
     artifacts:
-      - build/ios/ipa/*.ipa
-      - build/ios/iphoneos/*.app
-      -/*.flutter-plugins
+      - agriai_app/build/ios/ipa/*.ipa
+      - agriai_app/build/ios/iphoneos/*.app
+      - agriai_app/.flutter-plugins
