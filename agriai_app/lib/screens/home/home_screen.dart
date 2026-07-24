@@ -1,0 +1,439 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../models/advisory_model.dart';
+import '../../models/history_model.dart';
+import '../../models/weather_model.dart';
+import '../../screens/history/history_screen.dart';
+import '../../services/advisory_service.dart';
+import '../../services/api_service.dart';
+import '../../services/history_service.dart';
+import '../../services/location_service.dart';
+import '../../services/map_service.dart';
+import '../../services/pdf_service.dart';
+import '../../services/tts_service.dart';
+import '../../services/weather_service.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  File? image;
+
+  Map<String, dynamic>? result;
+
+  WeatherModel? weather;
+
+  bool loading = false;
+
+  AdvisoryModel? advisory;
+
+  Future<void> pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+
+    final picked = await picker.pickImage(
+      source: source,
+      imageQuality: 90,
+    );
+
+    if (picked == null) return;
+
+    setState(() {
+      image = File(picked.path);
+      result = null;
+      weather = null;
+      advisory = null;
+      loading = true;
+    });
+
+    try {
+      final response = await ApiService.predict(picked.path);
+
+      final location = await LocationService.getLocation();
+
+      if (location != null) {
+        weather = await WeatherService.getWeather(
+          location.latitude,
+          location.longitude,
+        );
+      }
+
+      await HistoryService.savePrediction(
+        HistoryModel(
+          crop: response["crop"] ?? "Unknown",
+          disease: response["disease"] ?? "Unknown",
+          confidence: (response["confidence"] as num).toDouble(),
+          imagePath: picked.path,
+          date: DateTime.now().toString(),
+        ),
+      );
+
+      setState(() {
+        result = response;
+        advisory = AdvisoryService.getAdvice(
+          response["disease"] ?? "Unknown",
+        );
+      });
+
+      await TTSService.speak(
+        crop: response["crop"],
+        disease: response["disease"],
+        confidence: (response["confidence"] as num).toDouble(),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+        ),
+      );
+    }
+
+    setState(() {
+      loading = false;
+    });
+  }
+
+  Color confidenceColor(double confidence) {
+    if (confidence >= 90) {
+      return Colors.green;
+    }
+
+    if (confidence >= 70) {
+      return Colors.orange;
+    }
+
+    return Colors.red;
+  }
+
+  Widget sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 8),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget bulletList(List<dynamic> items) {
+    if (items.isEmpty) {
+      return const Text("Not available");
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: items
+          .map(
+            (e) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text("• $e"),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final confidence = result == null
+        ? 0.0
+        : (result!["confidence"] as num).toDouble();
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.green,
+        centerTitle: true,
+        title: const Text("AgriAI"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const HistoryScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => pickImage(
+                      ImageSource.camera,
+                    ),
+                    icon: const Icon(
+                      Icons.camera_alt,
+                    ),
+                    label: const Text("Camera"),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => pickImage(
+                      ImageSource.gallery,
+                    ),
+                    icon: const Icon(
+                      Icons.photo_library,
+                    ),
+                    label: const Text("Gallery"),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            if (result != null)
+              Card(
+                elevation: 6,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "🌱 Crop: ${result!["crop"]}",
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        "🦠 Disease: ${result!["disease"]}",
+                        style: const TextStyle(
+                          fontSize: 20,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      const Text(
+                        "📈 Confidence",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      LinearProgressIndicator(
+                        value: confidence / 100,
+                        minHeight: 12,
+                        borderRadius: BorderRadius.circular(10),
+                        color: confidenceColor(confidence),
+                        backgroundColor: Colors.grey.shade300,
+                      ),
+                      const SizedBox(height: 8),
+                      Center(
+                        child: Text(
+                          "${confidence.toStringAsFixed(2)}%",
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 15),
+                      Text(
+                        "⚡ Inference: ${result!["inference_ms"]} ms",
+                        style: const TextStyle(
+                          fontSize: 17,
+                        ),
+                      ),
+                      const Divider(height: 30),
+                      if (weather != null) ...[
+                        const Text(
+                          "🌦 Current Weather",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          "🌡 Temperature: ${weather!.temperature.toStringAsFixed(1)} °C",
+                          style: const TextStyle(fontSize: 17),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          "💧 Humidity: ${weather!.humidity}%",
+                          style: const TextStyle(fontSize: 17),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          "☁ Condition: ${weather!.condition}",
+                          style: const TextStyle(fontSize: 17),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          "📝 ${weather!.description}",
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                        const Divider(height: 30),
+                      ],
+                      sectionTitle("📝 Description"),
+                      Text(
+                        result!["description"] ?? "No description available.",
+                      ),
+                      sectionTitle("🤒 Symptoms"),
+                      bulletList(
+                        result!["symptoms"] ?? [],
+                      ),
+                      sectionTitle("💊 Treatment"),
+                      bulletList(
+                        result!["treatment"] ?? [],
+                      ),
+                      sectionTitle("🛡 Prevention"),
+                      bulletList(
+                        result!["prevention"] ?? [],
+                      ),
+                      if (advisory != null) ...[
+                        const SizedBox(height: 25),
+                        Card(
+                          color: Colors.lightGreen.shade50,
+                          elevation: 4,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "🌾 Smart Advisory",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.green,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  advisory!.title,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  advisory!.message,
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                                const SizedBox(height: 15),
+                                Text(
+                                  "Recommendation",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.green.shade700,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  advisory!.recommendation,
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 25),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          icon: const Icon(
+                            Icons.picture_as_pdf,
+                          ),
+                          label: const Text(
+                            "Generate PDF Report",
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                            ),
+                          ),
+                          onPressed: () async {
+                            await PdfService.generateReport(
+                              crop: result!["crop"],
+                              disease: result!["disease"],
+                              confidence: confidence,
+                              inference: result!["inference_ms"],
+                              description: result!["description"] ?? "",
+                              symptoms: result!["symptoms"] ?? [],
+                              treatment: result!["treatment"] ?? [],
+                              prevention: result!["prevention"] ?? [],
+                              image: image!,
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 15),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          icon: const Icon(Icons.store),
+                          label: const Text("Nearby Agriculture Shops"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.orange,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          onPressed: () async {
+                            await MapService.openNearbyShop();
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 15),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              image = null;
+                              result = null;
+                              weather = null;
+                              advisory = null;
+                            });
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text(
+                            "Scan Another Plant",
+                            style: TextStyle(fontSize: 16),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

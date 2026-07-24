@@ -1,0 +1,39 @@
+{
+  "Apple/Black_rot": {
+    "description": "A fungal disease that causes dark, circular lesions on leaves and fruit.",
+    "symptoms": [
+      "Dark spots on leaves",
+      "Rotting fruit",
+      "Black lesions"
+    ],
+    "treatment": [
+      "Remove infected fruit",
+      "Apply a recommended fungicide",
+      "Prune infected branches"
+    ],
+    "prevention": [
+      "Keep orchard clean",
+      "Improve air circulation",
+      "Avoid overhead irrigation"
+    ]
+  },
+
+  "Arecanut/Stem_bleeding": {
+    "description": "A fungal disease that affects the trunk and can reduce yield.",
+    "symptoms": [
+      "Dark brown bleeding from trunk",
+      "Cracked bark",
+      "Yellow leaves"
+    ],
+    "treatment": [
+      "Remove infected bark",
+      "Apply Bordeaux paste",
+      "Improve drainage"
+    ],
+    "prevention": [
+      "Avoid waterlogging",
+      "Inspect trunks regularly",
+      "Maintain orchard hygiene"
+    ]
+  }
+}
