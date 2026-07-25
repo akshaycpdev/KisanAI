@@ -1,0 +1,16 @@
+# Virtual Environments
+backend/env/
+env/
+venv/
+.venv/
+ENV/
+
+# Python cache & compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables & secrets
+.env
+*.local

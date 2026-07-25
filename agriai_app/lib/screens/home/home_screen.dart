@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../models/advisory_model.dart';
 import '../../models/history_model.dart';
+import '../../models/severity_model.dart';
 import '../../models/weather_model.dart';
 import '../../screens/history/history_screen.dart';
 import '../../services/advisory_service.dart';
@@ -12,8 +13,14 @@ import '../../services/history_service.dart';
 import '../../services/location_service.dart';
 import '../../services/map_service.dart';
 import '../../services/pdf_service.dart';
+import '../../services/severity_service.dart';
 import '../../services/tts_service.dart';
 import '../../services/weather_service.dart';
+import '../profile/profile_screen.dart';
+import '../../models/crop_recommendation_model.dart';
+import '../../services/crop_recommendation_service.dart';
+import '../../models/disease_risk_model.dart';
+import '../../services/disease_risk_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,6 +40,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   AdvisoryModel? advisory;
 
+  SeverityModel? severity;
+
+  DiseaseRiskModel? diseaseRisk;
+
+  List<CropRecommendationModel> recommendedCrops = [];
+
   Future<void> pickImage(ImageSource source) async {
     final picker = ImagePicker();
 
@@ -48,6 +61,9 @@ class _HomeScreenState extends State<HomeScreen> {
       result = null;
       weather = null;
       advisory = null;
+      severity = null;
+      recommendedCrops = [];
+      diseaseRisk = null;
       loading = true;
     });
 
@@ -63,6 +79,19 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
 
+      if (weather != null) {
+        recommendedCrops =
+        CropRecommendationService.recommend(
+        weather!.temperature,
+        weather!.humidity,
+        );
+      }
+
+      diseaseRisk = DiseaseRiskService.calculate(
+  temperature: weather!.temperature,
+  humidity: weather!.humidity,
+);
+
       await HistoryService.savePrediction(
         HistoryModel(
           crop: response["crop"] ?? "Unknown",
@@ -77,6 +106,9 @@ class _HomeScreenState extends State<HomeScreen> {
         result = response;
         advisory = AdvisoryService.getAdvice(
           response["disease"] ?? "Unknown",
+        );
+        severity = SeverityService.getSeverity(
+          (response["confidence"] as num).toDouble(),
         );
       });
 
@@ -154,7 +186,20 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text("AgriAI"),
         actions: [
           IconButton(
+            icon: const Icon(Icons.person),
+            tooltip: "Profile",
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProfileScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.history),
+            tooltip: "History",
             onPressed: () {
               Navigator.push(
                 context,
@@ -304,6 +349,151 @@ class _HomeScreenState extends State<HomeScreen> {
                       bulletList(
                         result!["prevention"] ?? [],
                       ),
+
+                      if (recommendedCrops.isNotEmpty) ...[
+  const SizedBox(height: 20),
+
+  Card(
+    color: Colors.lightGreen.shade50,
+    elevation: 4,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          const Text(
+            "🌾 Recommended Crops",
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.green,
+            ),
+          ),
+
+          const SizedBox(height: 15),
+
+          ...recommendedCrops.map(
+            (crop) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+
+                  Text(
+                    crop.crop,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 4),
+
+                  Text(
+                    crop.reason,
+                    style: const TextStyle(fontSize: 15),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+
+  const Divider(height: 30),
+],
+
+if (diseaseRisk != null) ...[
+  const SizedBox(height: 20),
+
+  Card(
+    color: Colors.red.shade50,
+    elevation: 4,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "🦠 Disease Risk Prediction",
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.red,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          Text(
+            diseaseRisk!.level,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: diseaseRisk!.level.contains("HIGH")
+                  ? Colors.red
+                  : diseaseRisk!.level.contains("MEDIUM")
+                      ? Colors.orange
+                      : Colors.green,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          Text(
+            diseaseRisk!.message,
+            style: const TextStyle(
+              fontSize: 16,
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+
+  const Divider(height: 30),
+],
+
+
+                      if (severity != null) ...[
+                        const SizedBox(height: 25),
+                        Card(
+                          color: Colors.orange.shade50,
+                          elevation: 4,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "🚨 Disease Severity",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  severity!.level,
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  severity!.recommendation,
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                       if (advisory != null) ...[
                         const SizedBox(height: 25),
                         Card(
