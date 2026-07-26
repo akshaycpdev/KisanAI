@@ -12,7 +12,7 @@ class PdfService {
     required String crop,
     required String disease,
     required double confidence,
-    required int inference,
+    required double inference,
     required String description,
     required List symptoms,
     required List treatment,
@@ -87,7 +87,9 @@ class PdfService {
           pw.Text("Crop : $crop"),
           pw.Text("Disease : $disease"),
           pw.Text("Confidence : ${confidence.toStringAsFixed(2)}%"),
-          pw.Text("Inference : $inference ms"),
+          pw.Text(
+  "Inference : ${inference.toStringAsFixed(2)} ms",
+),
 
           pw.Divider(),
 

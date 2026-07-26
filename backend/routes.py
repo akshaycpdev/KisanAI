@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.inference import Predictor
-from backend.schemas import PredictionResponse
-from backend.knowledge import DiseaseKnowledge
+from inference import Predictor
+from schemas import PredictionResponse
+from knowledge import DiseaseKnowledge
 
 
 router = APIRouter()

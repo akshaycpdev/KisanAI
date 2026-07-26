@@ -1,0 +1,52 @@
+[
+  {
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "5 g/L water",
+    "frequency": "Every 10 days",
+    "organic": "Compost + Neem Cake",
+    "reason": "Promotes healthy leaf growth and recovery."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "soil": "Loamy",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Strengthens roots and improves disease resistance."
+  },
+  {
+    "crop": "Rice",
+    "disease": "Brown Spot",
+    "soil": "Clay",
+    "fertilizer": "Urea",
+    "dose": "50 kg/acre",
+    "frequency": "Split application",
+    "organic": "Farm Yard Manure",
+    "reason": "Provides nitrogen for healthy growth."
+  },
+  {
+    "crop": "Cotton",
+    "disease": "Bacterial Blight",
+    "soil": "Black",
+    "fertilizer": "DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Once before flowering",
+    "organic": "Compost",
+    "reason": "Improves flowering and plant vigor."
+  },
+  {
+    "crop": "Maize",
+    "disease": "Common Rust",
+    "soil": "Loamy",
+    "fertilizer": "NPK 20:20:0",
+    "dose": "30 kg/acre",
+    "frequency": "Twice during growth",
+    "organic": "Green Manure",
+    "reason": "Improves foliage and grain yield."
+  }
+]

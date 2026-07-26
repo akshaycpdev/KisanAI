@@ -1,16 +1,12 @@
-import sys
-from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from backend.routes import router as predict_router
-from backend.api.chatbot import router as chatbot_router
-
+from routes import router as predict_router
+from api.chatbot import router as chatbot_router
+from api.severity_api import router as severity_router
+from api.schemes import router as scheme_router
+from api.market_api import router as market_router
+from api.fertilizer import router as fertilizer_router
 app = FastAPI(
     title="AgriAI API",
     version="1.0.0",
@@ -24,9 +20,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Register all routers
 app.include_router(predict_router)
 app.include_router(chatbot_router)
+app.include_router(severity_router)
+app.include_router(scheme_router)
+app.include_router(market_router)
+app.include_router(fertilizer_router)
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to AgriAI API"}
+    return {
+        "message": "Welcome to AgriAI API"
+    }

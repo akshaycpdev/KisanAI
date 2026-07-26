@@ -1,5 +1,5 @@
 import 'dart:io';
-
+import '../chat/chat_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../models/advisory_model.dart';
@@ -22,6 +22,9 @@ import '../../services/crop_recommendation_service.dart';
 import '../../models/disease_risk_model.dart';
 import '../../services/disease_risk_service.dart';
 
+// Note: Ensure ChatScreen import path matches your project structure:
+// import '../chat/chat_screen.dart'; 
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -31,19 +34,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   File? image;
-
   Map<String, dynamic>? result;
-
   WeatherModel? weather;
-
   bool loading = false;
-
   AdvisoryModel? advisory;
-
   SeverityModel? severity;
-
   DiseaseRiskModel? diseaseRisk;
-
   List<CropRecommendationModel> recommendedCrops = [];
 
   Future<void> pickImage(ImageSource source) async {
@@ -80,17 +76,17 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       if (weather != null) {
-        recommendedCrops =
-        CropRecommendationService.recommend(
-        weather!.temperature,
-        weather!.humidity,
+        recommendedCrops = CropRecommendationService.recommend(
+          weather!.temperature,
+          weather!.humidity,
+        );
+
+        // FIX: Ensured weather is not null before calculating disease risk
+        diseaseRisk = DiseaseRiskService.calculate(
+          temperature: weather!.temperature,
+          humidity: weather!.humidity,
         );
       }
-
-      diseaseRisk = DiseaseRiskService.calculate(
-  temperature: weather!.temperature,
-  humidity: weather!.humidity,
-);
 
       await HistoryService.savePrediction(
         HistoryModel(
@@ -173,6 +169,27 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // FIX: Converted the floating chatbot button into a helper method
+ Widget buildChatbotButton() {
+  return ElevatedButton.icon(
+    icon: const Icon(Icons.smart_toy),
+    label: const Text("AI Chatbot"),
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChatScreen(
+            crop: result?["crop"],
+            disease: result?["disease"],
+            confidence: result == null
+                ? null
+                : (result!["confidence"] as num).toDouble(),
+          ),
+        ),
+      );
+    },
+  );
+}
   @override
   Widget build(BuildContext context) {
     final confidence = result == null
@@ -243,6 +260,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            // Added AI Chatbot button under action row
+            buildChatbotButton(),
             const SizedBox(height: 20),
             if (result != null)
               Card(
@@ -351,112 +371,97 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
 
                       if (recommendedCrops.isNotEmpty) ...[
-  const SizedBox(height: 20),
+                        const SizedBox(height: 20),
+                        Card(
+                          color: Colors.lightGreen.shade50,
+                          elevation: 4,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "🌾 Recommended Crops",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.green,
+                                  ),
+                                ),
+                                const SizedBox(height: 15),
+                                ...recommendedCrops.map(
+                                  (crop) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          crop.crop,
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          crop.reason,
+                                          style: const TextStyle(fontSize: 15),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Divider(height: 30),
+                      ],
 
-  Card(
-    color: Colors.lightGreen.shade50,
-    elevation: 4,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-
-          const Text(
-            "🌾 Recommended Crops",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.green,
-            ),
-          ),
-
-          const SizedBox(height: 15),
-
-          ...recommendedCrops.map(
-            (crop) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-
-                  Text(
-                    crop.crop,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  Text(
-                    crop.reason,
-                    style: const TextStyle(fontSize: 15),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  ),
-
-  const Divider(height: 30),
-],
-
-if (diseaseRisk != null) ...[
-  const SizedBox(height: 20),
-
-  Card(
-    color: Colors.red.shade50,
-    elevation: 4,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "🦠 Disease Risk Prediction",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.red,
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          Text(
-            diseaseRisk!.level,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: diseaseRisk!.level.contains("HIGH")
-                  ? Colors.red
-                  : diseaseRisk!.level.contains("MEDIUM")
-                      ? Colors.orange
-                      : Colors.green,
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          Text(
-            diseaseRisk!.message,
-            style: const TextStyle(
-              fontSize: 16,
-            ),
-          ),
-        ],
-      ),
-    ),
-  ),
-
-  const Divider(height: 30),
-],
-
+                      if (diseaseRisk != null) ...[
+                        const SizedBox(height: 20),
+                        Card(
+                          color: Colors.red.shade50,
+                          elevation: 4,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "🦠 Disease Risk Prediction",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  diseaseRisk!.level,
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: diseaseRisk!.level.contains("HIGH")
+                                        ? Colors.red
+                                        : diseaseRisk!.level.contains("MEDIUM")
+                                            ? Colors.orange
+                                            : Colors.green,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  diseaseRisk!.message,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Divider(height: 30),
+                      ],
 
                       if (severity != null) ...[
                         const SizedBox(height: 25),
@@ -477,13 +482,13 @@ if (diseaseRisk != null) ...[
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
-                                  severity!.level,
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red,
-                                  ),
-                                ),
+  severity!.severity,
+  style: const TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.bold,
+    color: Colors.red,
+  ),
+),
                                 const SizedBox(height: 10),
                                 Text(
                                   severity!.recommendation,
@@ -565,7 +570,7 @@ if (diseaseRisk != null) ...[
                               crop: result!["crop"],
                               disease: result!["disease"],
                               confidence: confidence,
-                              inference: result!["inference_ms"],
+                              inference: (result!["inference_ms"] as num).toDouble(),
                               description: result!["description"] ?? "",
                               symptoms: result!["symptoms"] ?? [],
                               treatment: result!["treatment"] ?? [],
@@ -601,6 +606,7 @@ if (diseaseRisk != null) ...[
                               result = null;
                               weather = null;
                               advisory = null;
+                              severity = null;
                             });
                           },
                           icon: const Icon(Icons.refresh),

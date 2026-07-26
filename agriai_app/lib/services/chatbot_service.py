@@ -1,50 +1,56 @@
-import google.generativeai as genai
+import os
+from dotenv import load_dotenv
+from google import genai
 
-# Replace with your Gemini API Key
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+load_dotenv()
 
-genai.configure(api_key=GEMINI_API_KEY)
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY")
+)
 
-model = genai.GenerativeModel("gemini-1.5-flash")
+MODEL = "gemini-2.5-flash-lite"
 
 
 class ChatbotService:
 
     @staticmethod
-    def ask(question: str):
+    def ask(question: str, language: str = "English"):
 
         prompt = f"""
 You are AgriAI, an AI assistant specialized in agriculture.
 
-Answer only agriculture-related questions.
+Answer ONLY agriculture-related questions.
 
 You help farmers with:
-
-- Plant diseases
-- Crop management
-- Irrigation
-- Fertilizers
-- Weather advice
-- Pest management
-- Organic farming
-- Soil health
-- Harvesting
-- Market advice
+• Plant diseases
+• Crop management
+• Irrigation
+• Fertilizers
+• Soil testing
+• Soil health
+• Crop recommendation
+• Weather advice
+• Pest management
+• Organic farming
+• Harvesting
+• Market price guidance
+• Government agricultural schemes
 
 Rules:
-
-1. Give simple farmer-friendly answers.
-2. Use short paragraphs.
-3. Use bullet points whenever possible.
-4. Never answer unrelated topics.
-5. If the question is unrelated to agriculture, politely say:
-"I can only assist with agriculture-related questions."
+1. Reply in {language}.
+2. Use simple farmer-friendly language.
+3. Keep answers short and practical.
+4. Use bullet points whenever useful.
+5. If the question is NOT related to agriculture, reply:
+   "I can only assist with agriculture-related questions."
 
 Farmer Question:
-
 {question}
 """
 
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model=MODEL,
+            contents=prompt,
+        )
 
         return response.text
