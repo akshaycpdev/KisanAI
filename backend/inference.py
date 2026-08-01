@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from training.models.efficientnet import AgriAIModel
 from training.datasets.transforms import get_val_transforms
+from model_loader import load_class_map, load_model
 
 
 class Predictor:
@@ -29,35 +29,22 @@ class Predictor:
         )
 
         if checkpoint_path is None:
-            checkpoint_path = ROOT / "checkpoints" / "best_model.pth"
+            checkpoint_path = ROOT / "backend" / "models" / "best_model.pth"
         elif not Path(checkpoint_path).is_absolute():
             checkpoint_path = ROOT / checkpoint_path
 
         if classes_path is None:
-            classes_path = ROOT / "outputs" / "class_to_idx.json"
+            classes_path = ROOT / "backend" / "models" / "class_to_idx.json"
         elif not Path(classes_path).is_absolute():
             classes_path = ROOT / classes_path
 
-        with open(classes_path, "r") as f:
-            class_to_idx = json.load(f)
+        self.idx_to_class = load_class_map(classes_path)
 
-        self.idx_to_class = {
-            v: k for k, v in class_to_idx.items()
-        }
-
-        self.model = AgriAIModel(
-            num_classes=len(class_to_idx),
-            pretrained=False,
-        ).to(self.device)
-
-        checkpoint = torch.load(
-            checkpoint_path,
-            map_location=self.device,
+        self.model = load_model(
+            checkpoint_path=checkpoint_path,
+            num_classes=len(self.idx_to_class),
+            device=self.device,
         )
-
-        self.model.load_state_dict(checkpoint["model_state_dict"])
-
-        self.model.eval()
 
         self.transform = get_val_transforms()
 

@@ -13,6 +13,8 @@ if str(ROOT) not in sys.path:
 from inference import Predictor
 from schemas import PredictionResponse
 from knowledge import DiseaseKnowledge
+from utils.image_utils import validate_upload, bytes_to_image
+from database.crud import save_prediction
 
 
 router = APIRouter()
@@ -34,34 +36,14 @@ async def predict(file: UploadFile = File(...)):
     print("Filename:", file.filename)
     print("Content-Type:", file.content_type)
 
-    # existing validation...
-
-    # Validate file type
-    if not file.filename.lower().endswith(
-        (".jpg", ".jpeg", ".png")
-    ):
-        raise HTTPException(
-            status_code=400,
-            detail="Only JPG and PNG images are supported.",
-        )
     # Read uploaded file
     contents = await file.read()
 
-    # Validate file size (10 MB max)
-    if len(contents) > 10 * 1024 * 1024:
-        raise HTTPException(
-            status_code=400,
-            detail="Image exceeds 10 MB.",
-        )
+    # Validate content-type and size
+    validate_upload(file, contents)
 
     # Open image safely
-    try:
-        image = Image.open(io.BytesIO(contents)).convert("RGB")
-    except Exception:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid image file.",
-        )
+    image = bytes_to_image(contents).convert("RGB")
 
     # Measure inference time
     start = time.perf_counter()
@@ -81,5 +63,16 @@ async def predict(file: UploadFile = File(...)):
 
     # Add inference time
     result["inference_ms"] = round(elapsed, 2)
+
+    try:
+        save_prediction(
+            crop=result["crop"],
+            disease=result["disease"],
+            confidence=result["confidence"],
+            inference_ms=result["inference_ms"],
+            filename=file.filename,
+        )
+    except Exception as db_error:
+        print(f"[prediction_history] failed to save: {db_error}")
 
     return PredictionResponse(**result)

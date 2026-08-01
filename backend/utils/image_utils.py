@@ -1,0 +1,37 @@
+"""
+Image validation/decoding helpers used by the /predict endpoint.
+"""
+
+import io
+
+from fastapi import HTTPException, UploadFile
+from PIL import Image, UnidentifiedImageError
+
+ALLOWED_CONTENT_TYPES = ("image/jpeg", "image/png", "image/webp", "image/jpg")
+MAX_UPLOAD_SIZE_MB = 10
+
+
+def validate_upload(file: UploadFile, contents: bytes) -> None:
+    """Raise HTTPException if the uploaded file isn't a usable image."""
+    if file.content_type not in ALLOWED_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=415,
+            detail=f"Unsupported file type '{file.content_type}'. "
+                   f"Allowed types: {', '.join(ALLOWED_CONTENT_TYPES)}",
+        )
+
+    size_mb = len(contents) / (1024 * 1024)
+    if size_mb > MAX_UPLOAD_SIZE_MB:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Image too large ({size_mb:.1f}MB). "
+                   f"Max size is {MAX_UPLOAD_SIZE_MB}MB.",
+        )
+
+
+def bytes_to_image(contents: bytes) -> Image.Image:
+    """Decode raw bytes into a PIL Image, raising a clean 400 on failure."""
+    try:
+        return Image.open(io.BytesIO(contents))
+    except UnidentifiedImageError:
+        raise HTTPException(status_code=400, detail="Could not read image file.")

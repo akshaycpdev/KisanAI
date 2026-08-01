@@ -1,0 +1,45 @@
+"""
+Central configuration for the AgriAI backend.
+
+All environment-driven settings live here so the rest of the codebase
+doesn't need to call os.environ / load_dotenv directly.
+"""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+
+load_dotenv(BASE_DIR / ".env")
+
+
+class Settings:
+    # --- App ---
+    APP_NAME: str = "AgriAI API"
+    APP_VERSION: str = "1.0.0"
+
+    # --- LLM / chatbot ---
+    GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
+
+    # --- Database ---
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///agriai.db")
+
+    # --- Model ---
+    MODEL_PATH: Path = BASE_DIR / "models" / "best_model.pth"
+    CLASS_MAP_PATH: Path = BASE_DIR / "models" / "class_to_idx.json"
+    IMAGE_SIZE: int = int(os.getenv("IMAGE_SIZE", 224))
+
+    # --- Uploads ---
+    MAX_UPLOAD_SIZE_MB: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", 10))
+    ALLOWED_IMAGE_TYPES: tuple = ("image/jpeg", "image/png", "image/webp")
+
+    # --- CORS ---
+    CORS_ORIGINS: list = os.getenv("CORS_ORIGINS", "*").split(",")
+
+
+settings = Settings()
+
+if not settings.GROQ_API_KEY:
+    print("[config] Warning: GROQ_API_KEY is not set. Chatbot endpoints will fail.")
