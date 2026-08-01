@@ -234,32 +234,54 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => pickImage(
-                      ImageSource.camera,
-                    ),
-                    icon: const Icon(
-                      Icons.camera_alt,
-                    ),
-                    label: const Text("Camera"),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => pickImage(
-                      ImageSource.gallery,
-                    ),
-                    icon: const Icon(
-                      Icons.photo_library,
-                    ),
-                    label: const Text("Gallery"),
-                  ),
-                ),
-              ],
+  children: [
+
+    Expanded(
+      child: SizedBox(
+        height: 60,
+        child: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.green,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
             ),
+          ),
+          onPressed: () => pickImage(ImageSource.camera),
+          icon: const Icon(Icons.camera_alt),
+          label: const Text(
+            "Camera",
+            style: TextStyle(fontSize: 17),
+          ),
+        ),
+      ),
+    ),
+
+    const SizedBox(width: 15),
+
+    Expanded(
+      child: SizedBox(
+        height: 60,
+        child: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.orange,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+          ),
+          onPressed: () => pickImage(ImageSource.gallery),
+          icon: const Icon(Icons.photo_library),
+          label: const Text(
+            "Gallery",
+            style: TextStyle(fontSize: 17),
+          ),
+        ),
+      ),
+    ),
+
+  ],
+),
             const SizedBox(height: 10),
             // Added AI Chatbot button under action row
             buildChatbotButton(),
