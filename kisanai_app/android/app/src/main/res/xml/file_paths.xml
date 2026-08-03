@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tells the FileProvider which directories it's allowed to share URIs for.
+     image_picker's native code writes captured camera photos into the app's
+     cache directory, so that path must be declared here or the FileProvider
+     will throw and crash the app when handing the photo back to Flutter. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="camera_temp" path="." />
+    <external-cache-path name="external_camera_temp" path="." />
+    <files-path name="internal_files" path="." />
+</paths>

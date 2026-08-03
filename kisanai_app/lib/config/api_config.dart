@@ -1,0 +1,48 @@
+/// Central place for backend connection settings.
+///
+/// The FastAPI backend (final_package/backend) runs on port 8000.
+/// Where you point the app depends on how you're running it:
+///
+///  - Android Emulator  -> http://10.0.2.2:8000        (emulator's alias for host machine)
+///  - iOS Simulator     -> http://127.0.0.1:8000        (simulator shares host network)
+///  - Physical device    -> http://<your-computer-LAN-IP>:8000  (phone and PC on same Wi-Fi)
+///  - Chrome/desktop     -> http://127.0.0.1:8000
+///
+/// Change [baseUrl] below to match your setup. Every service in this app
+/// (ApiService, ChatService, FertilizerService, MarketService, SchemeService)
+/// reads from this single constant so you only need to change it in one place.
+class ApiConfig {
+  ApiConfig._();
+
+  /// Change this one line to switch targets.
+  static const String baseUrl = "http://10.0.2.2:8000";
+
+  // Prediction / plant scan
+  static const String predictEndpoint = "$baseUrl/predict";
+  static const String healthEndpoint = "$baseUrl/health";
+
+  // Chat
+  static const String chatEndpoint = "$baseUrl/chat";
+
+  // Severity (image-based, currently a stub on the backend)
+  static const String severityEndpoint = "$baseUrl/severity";
+
+  // Fertilizer
+  static const String fertilizerRecommendEndpoint = "$baseUrl/fertilizer/recommend";
+
+  // Market prices
+  static const String marketPriceEndpoint = "$baseUrl/market/price";
+
+  // Government schemes
+  static const String schemesEndpoint = "$baseUrl/schemes";
+  static const String schemesRecommendEndpoint = "$baseUrl/schemes/recommend";
+
+  // Maps (Google geocoding / nearby-shops, proxied through the backend
+  // so the Google Maps API key never ships inside the app)
+  static const String mapsGeocodeEndpoint = "$baseUrl/maps/geocode";
+  static const String mapsNearbyShopsEndpoint = "$baseUrl/maps/nearby-shops";
+
+  // Satellite field monitoring (Agromonitoring, proxied through the backend)
+  static const String satellitePolygonsEndpoint = "$baseUrl/satellite/polygons";
+  static const String satelliteImageryEndpoint = "$baseUrl/satellite/imagery";
+}
