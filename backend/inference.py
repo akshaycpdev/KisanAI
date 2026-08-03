@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from training.datasets.transforms import get_val_transforms
+from transforms import get_val_transforms
 from model_loader import load_class_map, load_model
 
 

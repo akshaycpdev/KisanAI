@@ -1,12 +1,77 @@
+# ============================
+# Python / Backend
+# ============================
+backend/env/
+env/
+venv/
+.venv/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
 
+# Environment variables & secrets
+.env
+*.env.local
+*.local
+
+# Database
+*.db
+*.sqlite3
+
+# Model weights & datasets (large files, exceed GitHub's 100MB limit)
 dataset/
 *.h5
 *.pt
 *.pth
 *.zip
+*.PlantDiseaseDataset
 
-dataset/
-*.h5
-*.pt
-*.pth
-*.zip
+# ============================
+# Flutter / Dart / Frontend
+# ============================
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication & obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android signing & build artifacts
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/key.properties
+/android/app/*.jks
+/android/app/*.keystore
+/android/local.properties
+
+# iOS / macOS build artifacts
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/macos/Flutter/GeneratedPluginRegistrant.swift
+**/*.xcuserstate
+**/DerivedData/
+
+# Firebase config (contains API keys)
+**/android/app/google-services.json
+**/ios/Runner/GoogleService-Info.plist
+
+# ============================
+# IDE / OS
+# ============================
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

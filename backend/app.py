@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.routes import router
+from routes import router
 
 app = FastAPI(
-    title="AgriAI API",
+    title="KISANAI API",
     version="1.0.0",
 )
 
@@ -23,5 +23,5 @@ app.include_router(router)
 def root():
     return {
         "status": "running",
-        "message": "Welcome to AgriAI API",
+        "message": "Welcome to KISANAI API",
     }

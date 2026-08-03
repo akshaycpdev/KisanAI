@@ -7,7 +7,7 @@ class DiseaseKnowledge:
     def __init__(self):
 
         path = os.path.join(
-            "backend",
+            os.path.dirname(os.path.abspath(__file__)),
             "knowledge",
             "diseases.json",
         )

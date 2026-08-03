@@ -14,3 +14,27 @@ __pycache__/
 # Environment variables & secrets
 .env
 *.local
+
+# Database
+*.db
+*.sqlite3
+
+# Large model weights (exceeds GitHub's 100MB limit)
+*.pth
+*.pt
+*.h5
+*.onnx
+
+# Flutter / Dart
+.dart_tool/
+.dist/
+build/
+.flutter-plugin-dependencies
+
+# IDE
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -18,7 +18,7 @@ KNOWLEDGE_BASE = {
         "Monitor crops regularly and use Integrated Pest Management (IPM) techniques.",
 
     "hello":
-        "Hello! I am AgriAI Assistant. Ask me anything about crops, diseases, fertilizers, irrigation, or farming.",
+        "Hello! I am KISANAI Assistant. Ask me anything about crops, diseases, fertilizers, irrigation, or farming.",
 
     "hi":
         "Hi! How can I help you with your farming questions today?"

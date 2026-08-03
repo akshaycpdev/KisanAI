@@ -2,7 +2,7 @@ from typing import Optional
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from backend.services.chatbot_service import ChatbotService
+from services.chatbot_service import ChatbotService
 from database.crud import save_chat
 
 router = APIRouter()

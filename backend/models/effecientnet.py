@@ -5,7 +5,7 @@ from torchvision.models import (
 )
 
 
-class AgriAIModel(nn.Module):
+class KISANAIModel(nn.Module):
     def __init__(self, num_classes=108, pretrained=True):
         super().__init__()
 

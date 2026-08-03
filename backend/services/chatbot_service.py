@@ -1,5 +1,4 @@
-from backend.services.gemini_service import GeminiService
-from database.crud import save_chat
+from services.gemini_service import GeminiService
 
 
 class ChatbotService:
@@ -22,11 +21,6 @@ class ChatbotService:
             confidence=confidence,
         )
 
-        # Save the conversation
-        save_chat(
-            user_id=user_id,
-            question=question,
-            answer=response,
-        )
-
+        # Note: the conversation is saved by the caller (api/chatbot.py),
+        # which already wraps save_chat in its own try/except.
         return response

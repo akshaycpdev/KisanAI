@@ -33,7 +33,7 @@ Prediction Confidence: {confidence}%
 """
 
         prompt = f"""
-You are AgriAI, an expert agriculture assistant.
+You are KISANAI, an expert agriculture assistant.
 
 Answer ONLY agriculture-related questions.
 

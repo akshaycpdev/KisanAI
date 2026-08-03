@@ -1,5 +1,5 @@
 """
-Central configuration for the AgriAI backend.
+Central configuration for the KISANAI backend.
 
 All environment-driven settings live here so the rest of the codebase
 doesn't need to call os.environ / load_dotenv directly.
@@ -17,14 +17,22 @@ load_dotenv(BASE_DIR / ".env")
 
 class Settings:
     # --- App ---
-    APP_NAME: str = "AgriAI API"
+    APP_NAME: str = "KISANAI API"
     APP_VERSION: str = "1.0.0"
 
     # --- LLM / chatbot ---
     GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
 
+    # --- Maps ---
+    GOOGLE_MAPS_API_KEY: str = os.getenv("GOOGLE_MAPS_API_KEY", "")
+
+    # --- Satellite / Agromonitoring ---
+    AGRO_API_KEY: str = os.getenv("AGRO_API_KEY", "")
+
     # --- Database ---
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///agriai.db")
+    DATABASE_URL: str = os.getenv(
+        "DATABASE_URL", "postgresql://agriai:agriai@localhost:5432/agriai"
+    )
 
     # --- Model ---
     MODEL_PATH: Path = BASE_DIR / "models" / "best_model.pth"
@@ -43,3 +51,9 @@ settings = Settings()
 
 if not settings.GROQ_API_KEY:
     print("[config] Warning: GROQ_API_KEY is not set. Chatbot endpoints will fail.")
+
+if not settings.GOOGLE_MAPS_API_KEY:
+    print("[config] Warning: GOOGLE_MAPS_API_KEY is not set. Maps functionality will fail.")
+
+if not settings.AGRO_API_KEY:
+    print("[config] Warning: AGRO_API_KEY is not set. Satellite functionality will fail.")
