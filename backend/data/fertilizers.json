@@ -1,52 +1,2282 @@
 [
   {
-    "crop": "Tomato",
-    "disease": "Leaf Mold",
+    "crop": "Apple",
+    "disease": "Apple Scab",
     "soil": "Loamy",
-    "fertilizer": "NPK 19:19:19",
-    "dose": "5 g/L water",
-    "frequency": "Every 10 days",
-    "organic": "Compost + Neem Cake",
-    "reason": "Promotes healthy leaf growth and recovery."
+    "fertilizer": "NPK 13:00:45",
+    "dose": "500 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from apple scab by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
   },
   {
-    "crop": "Tomato",
+    "crop": "Apple",
+    "disease": "Apple Scab",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "575 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from apple scab by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Apple Scab",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "375 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from apple scab by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Apple Scab",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "450 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from apple scab by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Apple Scab",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "600 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from apple scab by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Apple Scab",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "500 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from apple scab by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Black Rot",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "500 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Black Rot",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "575 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Black Rot",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "375 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Black Rot",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "450 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Black Rot",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "600 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Black Rot",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "500 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Cedar Apple Rust",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "500 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from cedar apple rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Cedar Apple Rust",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "575 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from cedar apple rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Cedar Apple Rust",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "375 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from cedar apple rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Cedar Apple Rust",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "450 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from cedar apple rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Cedar Apple Rust",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "600 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from cedar apple rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Cedar Apple Rust",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "500 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Supports recovery from cedar apple rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "500 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Maintains steady growth and yield for healthy apple plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "575 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Maintains steady growth and yield for healthy apple plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "375 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Maintains steady growth and yield for healthy apple plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "450 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Maintains steady growth and yield for healthy apple plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "600 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Maintains steady growth and yield for healthy apple plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Apple",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "500 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM + Compost",
+    "reason": "Maintains steady growth and yield for healthy apple plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Blueberry",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "Ammonium Sulfate 21:0:0",
+    "dose": "100 g/plant",
+    "frequency": "Every 15 days",
+    "organic": "Pine bark mulch + Compost",
+    "reason": "Maintains steady growth and yield for healthy blueberry plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Blueberry",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "Ammonium Sulfate 21:0:0",
+    "dose": "115 g/plant",
+    "frequency": "Every 20-25 days",
+    "organic": "Pine bark mulch + Compost",
+    "reason": "Maintains steady growth and yield for healthy blueberry plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Blueberry",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "Ammonium Sulfate 21:0:0",
+    "dose": "75 g/plant",
+    "frequency": "Every 7-10 days",
+    "organic": "Pine bark mulch + Compost",
+    "reason": "Maintains steady growth and yield for healthy blueberry plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Blueberry",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "Ammonium Sulfate 21:0:0",
+    "dose": "90 g/plant",
+    "frequency": "Every 15-20 days",
+    "organic": "Pine bark mulch + Compost",
+    "reason": "Maintains steady growth and yield for healthy blueberry plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Blueberry",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "Ammonium Sulfate 21:0:0",
+    "dose": "120 g/plant",
+    "frequency": "Every 12-15 days",
+    "organic": "Pine bark mulch + Compost",
+    "reason": "Maintains steady growth and yield for healthy blueberry plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Blueberry",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "Ammonium Sulfate 21:0:0",
+    "dose": "100 g/plant",
+    "frequency": "Every 15 days",
+    "organic": "Pine bark mulch + Compost",
+    "reason": "Maintains steady growth and yield for healthy blueberry plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Powdery Mildew",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "400 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Powdery Mildew",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "460 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Powdery Mildew",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "300 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Powdery Mildew",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "360 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Powdery Mildew",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "480 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Powdery Mildew",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45",
+    "dose": "400 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "400 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy cherry plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "460 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy cherry plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "300 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy cherry plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "360 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy cherry plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "480 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy cherry plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Cherry",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "400 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy cherry plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Gray Leaf Spot",
+    "soil": "Loamy",
+    "fertilizer": "Urea + DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from gray leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Gray Leaf Spot",
+    "soil": "Clay",
+    "fertilizer": "Urea + DAP",
+    "dose": "46 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from gray leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Gray Leaf Spot",
+    "soil": "Sandy",
+    "fertilizer": "Urea + DAP",
+    "dose": "30 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from gray leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Gray Leaf Spot",
+    "soil": "Black",
+    "fertilizer": "Urea + DAP",
+    "dose": "36 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from gray leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Gray Leaf Spot",
+    "soil": "Red",
+    "fertilizer": "Urea + DAP",
+    "dose": "48 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from gray leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Gray Leaf Spot",
+    "soil": "Alluvial",
+    "fertilizer": "Urea + DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from gray leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Common Rust",
+    "soil": "Loamy",
+    "fertilizer": "Urea + DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from common rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Common Rust",
+    "soil": "Clay",
+    "fertilizer": "Urea + DAP",
+    "dose": "46 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from common rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Common Rust",
+    "soil": "Sandy",
+    "fertilizer": "Urea + DAP",
+    "dose": "30 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from common rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Common Rust",
+    "soil": "Black",
+    "fertilizer": "Urea + DAP",
+    "dose": "36 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from common rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Common Rust",
+    "soil": "Red",
+    "fertilizer": "Urea + DAP",
+    "dose": "48 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from common rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Common Rust",
+    "soil": "Alluvial",
+    "fertilizer": "Urea + DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from common rust by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Northern Leaf Blight",
+    "soil": "Loamy",
+    "fertilizer": "Urea + DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from northern leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Northern Leaf Blight",
+    "soil": "Clay",
+    "fertilizer": "Urea + DAP",
+    "dose": "46 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from northern leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Northern Leaf Blight",
+    "soil": "Sandy",
+    "fertilizer": "Urea + DAP",
+    "dose": "30 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from northern leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Northern Leaf Blight",
+    "soil": "Black",
+    "fertilizer": "Urea + DAP",
+    "dose": "36 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from northern leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Northern Leaf Blight",
+    "soil": "Red",
+    "fertilizer": "Urea + DAP",
+    "dose": "48 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from northern leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Northern Leaf Blight",
+    "soil": "Alluvial",
+    "fertilizer": "Urea + DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Supports recovery from northern leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "Urea + DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Maintains steady growth and yield for healthy corn plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "Urea + DAP",
+    "dose": "46 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Maintains steady growth and yield for healthy corn plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "Urea + DAP",
+    "dose": "30 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Maintains steady growth and yield for healthy corn plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "Urea + DAP",
+    "dose": "36 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Maintains steady growth and yield for healthy corn plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "Urea + DAP",
+    "dose": "48 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Maintains steady growth and yield for healthy corn plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "Urea + DAP",
+    "dose": "40 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Farm Yard Manure",
+    "reason": "Maintains steady growth and yield for healthy corn plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Black Rot",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "300 g/vine",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Black Rot",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "345 g/vine",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Black Rot",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "225 g/vine",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Black Rot",
+    "soil": "Black",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "270 g/vine",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Black Rot",
+    "soil": "Red",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "360 g/vine",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Black Rot",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "300 g/vine",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from black rot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Esca (Black Measles)",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "300 g/vine",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from esca (black measles) by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Esca (Black Measles)",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "345 g/vine",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from esca (black measles) by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Esca (Black Measles)",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "225 g/vine",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from esca (black measles) by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Esca (Black Measles)",
+    "soil": "Black",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "270 g/vine",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from esca (black measles) by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Esca (Black Measles)",
+    "soil": "Red",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "360 g/vine",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from esca (black measles) by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Esca (Black Measles)",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "300 g/vine",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from esca (black measles) by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Leaf Blight",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "300 g/vine",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Leaf Blight",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "345 g/vine",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Leaf Blight",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "225 g/vine",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Leaf Blight",
+    "soil": "Black",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "270 g/vine",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Leaf Blight",
+    "soil": "Red",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "360 g/vine",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Leaf Blight",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "300 g/vine",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "300 g/vine",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy grape plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "345 g/vine",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy grape plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "225 g/vine",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy grape plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "270 g/vine",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy grape plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "360 g/vine",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy grape plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Grape",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:40:13",
+    "dose": "300 g/vine",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy grape plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Orange",
+    "disease": "Huanglongbing (Citrus Greening)",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19 + Zinc Sulfate",
+    "dose": "600 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "FYM + Neem Cake",
+    "reason": "Supports overall tree vigor to slow decline from Huanglongbing (Citrus Greening), though fertilizer cannot cure this disease; removal of infected trees and vector control remain essential; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Orange",
+    "disease": "Huanglongbing (Citrus Greening)",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19 + Zinc Sulfate",
+    "dose": "690 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "FYM + Neem Cake",
+    "reason": "Supports overall tree vigor to slow decline from Huanglongbing (Citrus Greening), though fertilizer cannot cure this disease; removal of infected trees and vector control remain essential; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Orange",
+    "disease": "Huanglongbing (Citrus Greening)",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19 + Zinc Sulfate",
+    "dose": "450 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "FYM + Neem Cake",
+    "reason": "Supports overall tree vigor to slow decline from Huanglongbing (Citrus Greening), though fertilizer cannot cure this disease; removal of infected trees and vector control remain essential; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Orange",
+    "disease": "Huanglongbing (Citrus Greening)",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19 + Zinc Sulfate",
+    "dose": "540 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "FYM + Neem Cake",
+    "reason": "Supports overall tree vigor to slow decline from Huanglongbing (Citrus Greening), though fertilizer cannot cure this disease; removal of infected trees and vector control remain essential; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Orange",
+    "disease": "Huanglongbing (Citrus Greening)",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19 + Zinc Sulfate",
+    "dose": "720 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "FYM + Neem Cake",
+    "reason": "Supports overall tree vigor to slow decline from Huanglongbing (Citrus Greening), though fertilizer cannot cure this disease; removal of infected trees and vector control remain essential; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Orange",
+    "disease": "Huanglongbing (Citrus Greening)",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19 + Zinc Sulfate",
+    "dose": "600 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "FYM + Neem Cake",
+    "reason": "Supports overall tree vigor to slow decline from Huanglongbing (Citrus Greening), though fertilizer cannot cure this disease; removal of infected trees and vector control remain essential; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Bacterial Spot",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "450 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Bacterial Spot",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "518 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Bacterial Spot",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "338 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Bacterial Spot",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "405 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Bacterial Spot",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "540 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Bacterial Spot",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "450 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "450 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy peach plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "518 g/tree",
+    "frequency": "Every 20-25 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy peach plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "338 g/tree",
+    "frequency": "Every 7-10 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy peach plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "405 g/tree",
+    "frequency": "Every 15-20 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy peach plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "540 g/tree",
+    "frequency": "Every 12-15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy peach plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Peach",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19",
+    "dose": "450 g/tree",
+    "frequency": "Every 15 days",
+    "organic": "Well-rotted FYM",
+    "reason": "Maintains steady growth and yield for healthy peach plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Bacterial Spot",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "20 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Bacterial Spot",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "23 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Bacterial Spot",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "15 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Bacterial Spot",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "18 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Bacterial Spot",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "24 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Bacterial Spot",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "20 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "20 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy pepper, bell plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "23 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy pepper, bell plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "15 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy pepper, bell plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "18 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy pepper, bell plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "24 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy pepper, bell plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Pepper, bell",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "20 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy pepper, bell plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Potato",
     "disease": "Early Blight",
     "soil": "Loamy",
     "fertilizer": "NPK 12:32:16",
     "dose": "25 kg/acre",
     "frequency": "Every 15 days",
     "organic": "Vermicompost",
-    "reason": "Strengthens roots and improves disease resistance."
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
   },
   {
-    "crop": "Rice",
-    "disease": "Brown Spot",
+    "crop": "Potato",
+    "disease": "Early Blight",
     "soil": "Clay",
-    "fertilizer": "Urea",
-    "dose": "50 kg/acre",
-    "frequency": "Split application",
-    "organic": "Farm Yard Manure",
-    "reason": "Provides nitrogen for healthy growth."
+    "fertilizer": "NPK 12:32:16",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
   },
   {
-    "crop": "Cotton",
-    "disease": "Bacterial Blight",
+    "crop": "Potato",
+    "disease": "Early Blight",
+    "soil": "Sandy",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Early Blight",
     "soil": "Black",
-    "fertilizer": "DAP",
-    "dose": "40 kg/acre",
-    "frequency": "Once before flowering",
-    "organic": "Compost",
-    "reason": "Improves flowering and plant vigor."
+    "fertilizer": "NPK 12:32:16",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
   },
   {
-    "crop": "Maize",
-    "disease": "Common Rust",
-    "soil": "Loamy",
-    "fertilizer": "NPK 20:20:0",
+    "crop": "Potato",
+    "disease": "Early Blight",
+    "soil": "Red",
+    "fertilizer": "NPK 12:32:16",
     "dose": "30 kg/acre",
-    "frequency": "Twice during growth",
-    "organic": "Green Manure",
-    "reason": "Improves foliage and grain yield."
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Early Blight",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "soil": "Loamy",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "soil": "Clay",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "soil": "Sandy",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "soil": "Black",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "soil": "Red",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy potato plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy potato plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy potato plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy potato plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy potato plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 12:32:16",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy potato plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Raspberry",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 10:10:10",
+    "dose": "150 g/plant",
+    "frequency": "Every 15 days",
+    "organic": "Compost",
+    "reason": "Maintains steady growth and yield for healthy raspberry plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Raspberry",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 10:10:10",
+    "dose": "172 g/plant",
+    "frequency": "Every 20-25 days",
+    "organic": "Compost",
+    "reason": "Maintains steady growth and yield for healthy raspberry plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Raspberry",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 10:10:10",
+    "dose": "112 g/plant",
+    "frequency": "Every 7-10 days",
+    "organic": "Compost",
+    "reason": "Maintains steady growth and yield for healthy raspberry plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Raspberry",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 10:10:10",
+    "dose": "135 g/plant",
+    "frequency": "Every 15-20 days",
+    "organic": "Compost",
+    "reason": "Maintains steady growth and yield for healthy raspberry plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Raspberry",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 10:10:10",
+    "dose": "180 g/plant",
+    "frequency": "Every 12-15 days",
+    "organic": "Compost",
+    "reason": "Maintains steady growth and yield for healthy raspberry plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Raspberry",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 10:10:10",
+    "dose": "150 g/plant",
+    "frequency": "Every 15 days",
+    "organic": "Compost",
+    "reason": "Maintains steady growth and yield for healthy raspberry plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Soybean",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "DAP + SSP",
+    "dose": "20 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Rhizobium culture + Compost",
+    "reason": "Maintains steady growth and yield for healthy soybean plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Soybean",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "DAP + SSP",
+    "dose": "23 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Rhizobium culture + Compost",
+    "reason": "Maintains steady growth and yield for healthy soybean plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Soybean",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "DAP + SSP",
+    "dose": "15 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Rhizobium culture + Compost",
+    "reason": "Maintains steady growth and yield for healthy soybean plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Soybean",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "DAP + SSP",
+    "dose": "18 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Rhizobium culture + Compost",
+    "reason": "Maintains steady growth and yield for healthy soybean plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Soybean",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "DAP + SSP",
+    "dose": "24 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Rhizobium culture + Compost",
+    "reason": "Maintains steady growth and yield for healthy soybean plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Soybean",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "DAP + SSP",
+    "dose": "20 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Rhizobium culture + Compost",
+    "reason": "Maintains steady growth and yield for healthy soybean plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Squash",
+    "disease": "Powdery Mildew",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45 + Borax",
+    "dose": "15 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Compost",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Squash",
+    "disease": "Powdery Mildew",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45 + Borax",
+    "dose": "17 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Compost",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Squash",
+    "disease": "Powdery Mildew",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45 + Borax",
+    "dose": "11 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Compost",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Squash",
+    "disease": "Powdery Mildew",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45 + Borax",
+    "dose": "14 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Compost",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Squash",
+    "disease": "Powdery Mildew",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45 + Borax",
+    "dose": "18 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Compost",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Squash",
+    "disease": "Powdery Mildew",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45 + Borax",
+    "dose": "15 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Compost",
+    "reason": "Supports recovery from powdery mildew by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Leaf Scorch",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "10 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf scorch by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Leaf Scorch",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "12 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf scorch by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Leaf Scorch",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "8 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf scorch by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Leaf Scorch",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "9 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf scorch by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Leaf Scorch",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "12 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf scorch by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Leaf Scorch",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "10 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Supports recovery from leaf scorch by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "10 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy strawberry plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "12 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy strawberry plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "8 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy strawberry plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "9 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy strawberry plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "12 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy strawberry plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Strawberry",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "10 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost",
+    "reason": "Maintains steady growth and yield for healthy strawberry plants; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Bacterial Spot",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Bacterial Spot",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Bacterial Spot",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Bacterial Spot",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Bacterial Spot",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Bacterial Spot",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Strengthens plant vigor to aid recovery from bacterial spot; balanced feeding alongside recommended bactericide treatment, not a substitute for it; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from early blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Late Blight",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Late Blight",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Late Blight",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Late Blight",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Late Blight",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Late Blight",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from late blight by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from leaf mold by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from leaf mold by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from leaf mold by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from leaf mold by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from leaf mold by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from leaf mold by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from septoria leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from septoria leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from septoria leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from septoria leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from septoria leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from septoria leaf spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Spider Mites",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Balanced, moderate feeding is preferred; avoid excess nitrogen, which produces soft new growth that spider mites prefer; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Spider Mites",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Balanced, moderate feeding is preferred; avoid excess nitrogen, which produces soft new growth that spider mites prefer; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Spider Mites",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Balanced, moderate feeding is preferred; avoid excess nitrogen, which produces soft new growth that spider mites prefer; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Spider Mites",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Balanced, moderate feeding is preferred; avoid excess nitrogen, which produces soft new growth that spider mites prefer; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Spider Mites",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Balanced, moderate feeding is preferred; avoid excess nitrogen, which produces soft new growth that spider mites prefer; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Spider Mites",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Balanced, moderate feeding is preferred; avoid excess nitrogen, which produces soft new growth that spider mites prefer; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Target Spot",
+    "soil": "Loamy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from target spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Target Spot",
+    "soil": "Clay",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from target spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Target Spot",
+    "soil": "Sandy",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from target spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Target Spot",
+    "soil": "Black",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from target spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Target Spot",
+    "soil": "Red",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from target spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Target Spot",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 13:00:45 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports recovery from target spot by favoring potassium over nitrogen, since excess nitrogen promotes soft growth that fungal pathogens exploit; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Mosaic Virus",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato mosaic virus, and infected plants should still be removed to prevent spread; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Mosaic Virus",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato mosaic virus, and infected plants should still be removed to prevent spread; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Mosaic Virus",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato mosaic virus, and infected plants should still be removed to prevent spread; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Mosaic Virus",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato mosaic virus, and infected plants should still be removed to prevent spread; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Mosaic Virus",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato mosaic virus, and infected plants should still be removed to prevent spread; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Mosaic Virus",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato mosaic virus, and infected plants should still be removed to prevent spread; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato yellow leaf curl virus, and infected plants should still be removed to prevent spread; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato yellow leaf curl virus, and infected plants should still be removed to prevent spread; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato yellow leaf curl virus, and infected plants should still be removed to prevent spread; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato yellow leaf curl virus, and infected plants should still be removed to prevent spread; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato yellow leaf curl virus, and infected plants should still be removed to prevent spread; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Supports general plant vigor and tolerance; fertilizer does not cure tomato yellow leaf curl virus, and infected plants should still be removed to prevent spread; generally fertile, so standard baseline doses are appropriate."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Healthy",
+    "soil": "Loamy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Maintains steady growth and yield for healthy tomato plants; well-balanced texture retains and drains nutrients evenly."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Healthy",
+    "soil": "Clay",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "29 kg/acre",
+    "frequency": "Every 20-25 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Maintains steady growth and yield for healthy tomato plants; retains nutrients longer, so less frequent but slightly larger doses work well; ensure good drainage."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Healthy",
+    "soil": "Sandy",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "19 kg/acre",
+    "frequency": "Every 7-10 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Maintains steady growth and yield for healthy tomato plants; nutrients leach quickly, so smaller, more frequent doses reduce waste and runoff."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Healthy",
+    "soil": "Black",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "22 kg/acre",
+    "frequency": "Every 15-20 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Maintains steady growth and yield for healthy tomato plants; naturally fertile and moisture-retentive, so slightly reduced doses are usually sufficient."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Healthy",
+    "soil": "Red",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "30 kg/acre",
+    "frequency": "Every 12-15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Maintains steady growth and yield for healthy tomato plants; often low in nitrogen and phosphorus, so slightly higher doses help correct deficiencies."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Healthy",
+    "soil": "Alluvial",
+    "fertilizer": "NPK 19:19:19 + Calcium Nitrate",
+    "dose": "25 kg/acre",
+    "frequency": "Every 15 days",
+    "organic": "Vermicompost + Neem Cake",
+    "reason": "Maintains steady growth and yield for healthy tomato plants; generally fertile, so standard baseline doses are appropriate."
   }
 ]

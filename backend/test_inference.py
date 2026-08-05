@@ -11,7 +11,12 @@ from inference import Predictor
 
 predictor = Predictor()
 
-image_path = ROOT / "dataset/raw/Apple/Black_rot/Black_rot (1).JPG"
+if len(sys.argv) < 2:
+    raise SystemExit(
+        "Usage: python test_inference.py <path-to-leaf-image>"
+    )
+
+image_path = Path(sys.argv[1])
 if not image_path.exists():
     raise FileNotFoundError(f"Image not found: {image_path}")
 
