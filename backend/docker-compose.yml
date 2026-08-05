@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: agriai
+    restart: always
+    environment:
+      POSTGRES_USER: agriai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-2004}
+      POSTGRES_DB: agriai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agriai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agriai-backend
+    restart: always
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: postgresql://agriai:${POSTGRES_PASSWORD:-2004}@db:5432/agriai
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - .:/app
+
+volumes:
+  pgdata:

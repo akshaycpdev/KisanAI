@@ -2,8 +2,8 @@
 Reusable model-loading utility.
 
 Loads the KISANAI plant-disease classifier, which is a PyTorch
-EfficientNetV2-S checkpoint (best_model.pth, state_dict saved by train.py),
-plus the class_name -> idx mapping used to interpret its output.
+EfficientNetV2-S checkpoint (best_model.pth, state_dict only), plus the
+idx -> class-name mapping used to interpret its output.
 """
 
 import json
@@ -18,11 +18,11 @@ def load_class_map(classes_path: Path) -> dict:
     """
     Load the idx -> class-name mapping from disk.
 
-    Supports two JSON shapes, so it works whether you paste in
-    {"class_name": idx, ...} (what train.py writes) or a manually-written
+    Supports two JSON shapes, so it works whether you paste in the
+    training-time `class_to_idx` (name -> idx) or a manually-written
     idx -> name map:
 
-      1) {"class_name": 0, "other_class": 1, ...}      (name -> idx)
+      1) {"class_name": 0, "other_class": 1, ...}   (name -> idx)
       2) {"0": "class_name", "1": "other_class", ...}  (idx -> name)
     """
     with open(classes_path, "r") as f:
@@ -41,15 +41,21 @@ def load_class_map(classes_path: Path) -> dict:
     return {int(k): v for k, v in raw.items()}
 
 
-def load_model(model_path: Path, num_classes: int, device: str = None) -> torch.nn.Module:
+def load_model(model_path: Path, num_classes: int) -> torch.nn.Module:
     """
-    Load the KISANAIModel architecture and its trained weights from a
-    .pth state_dict file (as saved by train.py).
+    Build the KISANAI EfficientNetV2-S architecture and load the trained
+    weights (state_dict) from the .pth checkpoint. Runs on CPU by default,
+    which is what any low-cost cloud instance will have.
     """
-    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     model = KISANAIModel(num_classes=num_classes, pretrained=False)
+
     state_dict = torch.load(model_path, map_location=device)
+    # Some checkpoints wrap the weights under a "state_dict"/"model" key.
+    if isinstance(state_dict, dict) and "state_dict" in state_dict:
+        state_dict = state_dict["state_dict"]
+
     model.load_state_dict(state_dict)
     model.to(device)
     model.eval()
