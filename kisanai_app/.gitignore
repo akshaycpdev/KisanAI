@@ -66,3 +66,5 @@ app.*.map.json
 # Firebase (if you use it — google-services.json often has API keys)
 **/android/app/google-services.json
 **/ios/Runner/GoogleService-Info.plist
+kisanai_app/crash_log.txt
+*.log
