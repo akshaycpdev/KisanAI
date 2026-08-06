@@ -7,6 +7,7 @@ import '../../services/location_service.dart';
 import '../../services/disease_risk_service.dart';
 import '../home/home_screen.dart';
 import '../market/market_screen.dart';
+import '../shops/nearby_shops_map_screen.dart';
 import '../chat/chat_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -173,6 +174,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   icon: Icons.storefront_outlined,
                   label: "Market Prices",
                   onTap: () => _goTo(const MarketScreen()),
+                ),
+                _quickAction(
+                  icon: Icons.map_outlined,
+                  label: "Nearby Shops",
+                  onTap: () => _goTo(const NearbyShopsMapScreen()),
                 ),
                 _quickAction(
                   icon: Icons.account_balance_outlined,

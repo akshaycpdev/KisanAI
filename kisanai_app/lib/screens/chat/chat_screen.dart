@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 
 import '../../models/chat_message.dart';
 import '../../services/chat_service.dart';
@@ -23,7 +25,7 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateMixin {
   final TextEditingController controller = TextEditingController();
   final ScrollController scrollController = ScrollController();
 
@@ -32,6 +34,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
   bool loading = false;
   bool isListening = false;
+  bool isSpeaking = false;
+  bool speechAvailable = false;
+  bool voiceModeActive = false; // true once the user starts a message by voice
+  String liveTranscript = "";
+
+  late final AnimationController pulseController;
 
   String selectedLanguage = "English";
 
@@ -46,13 +54,15 @@ class _ChatScreenState extends State<ChatScreen> {
     "Malayalam",
   ];
 
+  // speech_to_text wants locale ids like "kn_IN"; flutter_tts is happy
+  // with the same underscore form on both Android and iOS.
   final Map<String, String> localeMap = {
-    "English": "en-US",
-    "Kannada": "kn-IN",
-    "Hindi": "hi-IN",
-    "Tamil": "ta-IN",
-    "Telugu": "te-IN",
-    "Malayalam": "ml-IN",
+    "English": "en_US",
+    "Kannada": "kn_IN",
+    "Hindi": "hi_IN",
+    "Tamil": "ta_IN",
+    "Telugu": "te_IN",
+    "Malayalam": "ml_IN",
   };
 
   final List<String> suggestedQuestions = const [
@@ -64,11 +74,68 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
     initSpeech();
+    initTts();
+  }
+
+  @override
+  void dispose() {
+    pulseController.dispose();
+    speech.stop();
+    tts.stop();
+    controller.dispose();
+    scrollController.dispose();
+    super.dispose();
   }
 
   Future<void> initSpeech() async {
-    await speech.initialize();
+    speechAvailable = await speech.initialize(
+      onStatus: _onSpeechStatus,
+      onError: (SpeechRecognitionError e) {
+        setState(() => isListening = false);
+        _showSnack("Couldn't hear that (${e.errorMsg}). Try again.");
+      },
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> initTts() async {
+    tts.setCompletionHandler(() {
+      if (mounted) setState(() => isSpeaking = false);
+    });
+    tts.setCancelHandler(() {
+      if (mounted) setState(() => isSpeaking = false);
+    });
+    tts.setErrorHandler((msg) {
+      if (mounted) setState(() => isSpeaking = false);
+    });
+  }
+
+  void _onSpeechStatus(String status) {
+    // Fires when the platform speech engine stops on its own (silence
+    // detected, timeout, etc). We mirror that into our UI state and,
+    // if the user was in voice mode, auto-send whatever was captured.
+    if (status == 'done' || status == 'notListening') {
+      if (isListening) {
+        setState(() => isListening = false);
+        final text = controller.text.trim();
+        if (voiceModeActive && text.isNotEmpty) {
+          sendMessage(text);
+        }
+        voiceModeActive = false;
+      }
+    }
+  }
+
+  void _showSnack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), duration: const Duration(seconds: 2)),
+    );
   }
 
   void scrollBottom() {
@@ -84,12 +151,26 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> sendMessage([String? text]) async {
+    // Block re-entrant sends: if a reply is still in flight (e.g. the
+    // Render backend cold-starting and taking 20-50s), a second tap on
+    // Send or a second Enter/voice-final-result must not fire another
+    // identical request.
+    if (loading) return;
+
     final content = (text ?? controller.text).trim();
     if (content.isEmpty) return;
+
+    // Never let the mic listen to the assistant talking, and never let
+    // a stray reply get spoken over a fresh question.
+    if (isSpeaking) {
+      await tts.stop();
+      setState(() => isSpeaking = false);
+    }
 
     setState(() {
       messages.add(ChatMessage(message: content, isUser: true));
       loading = true;
+      liveTranscript = "";
     });
 
     controller.clear();
@@ -120,28 +201,109 @@ class _ChatScreenState extends State<ChatScreen> {
     scrollBottom();
   }
 
-  Future<void> startListening() async {
-    if (!isListening) {
-      bool available = await speech.initialize();
-      if (available) {
-        setState(() => isListening = true);
-        speech.listen(
-          localeId: localeMap[selectedLanguage],
-          onResult: (result) {
-            setState(() => controller.text = result.recognizedWords);
-          },
-        );
-      }
-    } else {
-      setState(() => isListening = false);
-      speech.stop();
+  /// Tapping the mic:
+  ///  - while the assistant is speaking -> interrupt it (barge-in)
+  ///  - while already listening -> stop and send whatever was captured
+  ///  - otherwise -> start listening in [selectedLanguage]
+  Future<void> onMicTap() async {
+    if (isSpeaking) {
+      await tts.stop();
+      setState(() => isSpeaking = false);
+      return;
     }
+
+    if (isListening) {
+      await speech.stop();
+      setState(() => isListening = false);
+      final text = controller.text.trim();
+      voiceModeActive = false;
+      if (text.isNotEmpty) sendMessage(text);
+      return;
+    }
+
+    await startListening();
+  }
+
+  Future<void> startListening() async {
+    if (!speechAvailable) {
+      speechAvailable = await speech.initialize(
+        onStatus: _onSpeechStatus,
+        onError: (e) => setState(() => isListening = false),
+      );
+    }
+
+    if (!speechAvailable) {
+      _showSnack("Speech recognition isn't available. Check microphone permission in Settings.");
+      return;
+    }
+
+    final localeId = localeMap[selectedLanguage] ?? "en_US";
+
+    setState(() {
+      isListening = true;
+      voiceModeActive = true;
+      liveTranscript = "";
+      controller.clear();
+    });
+
+    await speech.listen(
+      localeId: localeId,
+      onResult: (SpeechRecognitionResult result) {
+        setState(() {
+          liveTranscript = result.recognizedWords;
+          controller.text = result.recognizedWords;
+        });
+        if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
+          speech.stop();
+          setState(() => isListening = false);
+          final text = result.recognizedWords.trim();
+          voiceModeActive = false;
+          sendMessage(text);
+        }
+      },
+      listenFor: const Duration(seconds: 30),
+      pauseFor: const Duration(seconds: 3),
+      partialResults: true,
+      cancelOnError: true,
+      listenMode: ListenMode.confirmation,
+    );
+  }
+
+  /// Strips markdown/list formatting the model uses for on-screen bullets
+  /// so text-to-speech doesn't read out "asterisk" or "hash" symbols.
+  String _sanitizeForSpeech(String text) {
+    return text
+        .replaceAll(RegExp(r'[*_#`]'), '')
+        .replaceAll(RegExp(r'^[\s]*[-•]\s*', multiLine: true), '')
+        .replaceAll(RegExp(r'\n{2,}'), '. ')
+        .replaceAll('\n', '. ')
+        .trim();
   }
 
   Future<void> speak(String text) async {
-    await tts.setLanguage(localeMap[selectedLanguage]!);
+    final localeId = localeMap[selectedLanguage] ?? "en_US";
+    final ttsLocale = localeId.replaceAll('_', '-'); // flutter_tts wants "kn-IN"
+
+    bool available = true;
+    try {
+      final isAvailable = await tts.isLanguageAvailable(ttsLocale);
+      available = isAvailable == true || isAvailable == 1;
+    } catch (_) {
+      // Some platforms don't support the availability check; assume yes
+      // and let setLanguage fail silently below if it truly isn't there.
+    }
+
+    if (!available) {
+      _showSnack("No $selectedLanguage voice installed on this device — showing text reply only.");
+      return;
+    }
+
+    await tts.stop();
+    await tts.setLanguage(ttsLocale);
     await tts.setSpeechRate(0.45);
-    await tts.speak(text);
+
+    setState(() => isSpeaking = true);
+    await tts.speak(_sanitizeForSpeech(text));
   }
 
   Widget buildBubble(ChatMessage msg) {
@@ -211,7 +373,10 @@ class _ChatScreenState extends State<ChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('KISANAI Assistant', style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
-                Text('Online', style: AppTextStyles.labelMd(color: AppColors.secondary)),
+                Text(
+                  isSpeaking ? 'Speaking…' : (isListening ? 'Listening…' : 'Online'),
+                  style: AppTextStyles.labelMd(color: AppColors.secondary),
+                ),
               ],
             ),
           ],
@@ -227,7 +392,22 @@ class _ChatScreenState extends State<ChatScreen> {
                 items: languages
                     .map((e) => DropdownMenuItem(value: e, child: Text(e, style: AppTextStyles.labelMd())))
                     .toList(),
-                onChanged: (value) => setState(() => selectedLanguage = value!),
+                onChanged: (value) async {
+                  if (value == null) return;
+                  // Switching language mid-conversation shouldn't leave a
+                  // stale voice session running in the old language.
+                  if (isListening) {
+                    await speech.stop();
+                  }
+                  if (isSpeaking) {
+                    await tts.stop();
+                  }
+                  setState(() {
+                    selectedLanguage = value;
+                    isListening = false;
+                    isSpeaking = false;
+                  });
+                },
               ),
             ),
           ),
@@ -271,6 +451,17 @@ class _ChatScreenState extends State<ChatScreen> {
                     },
                   ),
           ),
+          if (isListening)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  liveTranscript.isEmpty ? "Listening in $selectedLanguage…" : liveTranscript,
+                  style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                ),
+              ),
+            ),
           SafeArea(
             top: false,
             child: Padding(
@@ -281,7 +472,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: TextField(
                       controller: controller,
                       textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => sendMessage(),
+                      onSubmitted: loading ? null : (_) => sendMessage(),
+                      enabled: !isListening && !loading,
                       decoration: InputDecoration(
                         hintText: "Ask a farming question…",
                         filled: true,
@@ -295,23 +487,45 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: isListening ? AppColors.errorContainer : AppColors.surfaceContainerLow,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: Icon(isListening ? Icons.mic : Icons.mic_none,
-                          color: isListening ? AppColors.onErrorContainer : AppColors.onSurfaceVariant),
-                      onPressed: startListening,
+                  AnimatedBuilder(
+                    animation: pulseController,
+                    builder: (context, child) {
+                      final scale = isListening ? 1.0 + (pulseController.value * 0.15) : 1.0;
+                      return Transform.scale(scale: scale, child: child);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: isListening
+                            ? AppColors.errorContainer
+                            : (isSpeaking ? AppColors.primaryContainer : AppColors.surfaceContainerLow),
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        icon: Icon(
+                          isSpeaking ? Icons.stop_circle : (isListening ? Icons.mic : Icons.mic_none),
+                          color: isListening
+                              ? AppColors.onErrorContainer
+                              : (isSpeaking ? AppColors.onPrimary : AppColors.onSurfaceVariant),
+                        ),
+                        tooltip: isSpeaking
+                            ? "Stop speaking"
+                            : (isListening ? "Stop listening" : "Speak your question"),
+                        onPressed: onMicTap,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 4),
                   Container(
                     decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                     child: IconButton(
-                      icon: const Icon(Icons.send, color: AppColors.onPrimary),
-                      onPressed: () => sendMessage(),
+                      icon: loading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
+                            )
+                          : const Icon(Icons.send, color: AppColors.onPrimary),
+                      onPressed: (isListening || loading) ? null : () => sendMessage(),
                     ),
                   ),
                 ],

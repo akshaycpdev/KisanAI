@@ -10,6 +10,7 @@ import '../../schemas/agricultural_schemes_screen.dart';
 import '../fertilizer/fertilizer_recommendation_screen.dart';
 import '../../satellite/satellite_monitoring_screen.dart';
 import '../reports/reports_screen.dart';
+import '../shops/nearby_shops_map_screen.dart';
 import '../../models/weather_model.dart';
 import '../../models/disease_risk_model.dart';
 import '../../services/weather_service.dart';
@@ -310,6 +311,12 @@ class _QuickActionsGrid extends StatelessWidget {
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen()))),
       _ActionItem(Icons.storefront_outlined, 'Market Prices', AppColors.tertiary,
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketPricesScreen()))),
+      _ActionItem(
+  Icons.map_outlined,
+  'Nearby Shops',
+  AppColors.tertiary,
+  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NearbyShopsMapScreen())),
+),
       _ActionItem(
   Icons.account_balance_outlined,
   'Govt Schemes',

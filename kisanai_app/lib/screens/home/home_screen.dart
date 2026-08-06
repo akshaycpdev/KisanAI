@@ -11,7 +11,7 @@ import '../../services/advisory_service.dart';
 import '../../services/api_service.dart';
 import '../../services/history_service.dart';
 import '../../services/location_service.dart';
-import '../../services/map_service.dart';
+import '../shops/nearby_shops_map_screen.dart';
 import '../../services/pdf_service.dart';
 import '../../services/severity_service.dart';
 import '../../services/tts_service.dart';
@@ -613,8 +613,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
-                          onPressed: () async {
-                            await MapService.openNearbyShop();
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const NearbyShopsMapScreen()),
+                            );
                           },
                         ),
                       ),

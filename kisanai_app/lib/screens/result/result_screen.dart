@@ -12,7 +12,7 @@ import '../../theme/app_text_styles.dart';
 import '../../widgets/app_top_bar.dart';
 import '../chat/chat_screen.dart';
 import '../fertilizer/fertilizer_recommendation_screen.dart';
-import '../../services/map_service.dart';
+import '../shops/nearby_shops_map_screen.dart';
 import '../../services/pdf_service.dart';
 
 /// Matches Stitch disease_result_analysis: hero leaf photo with a floating
@@ -221,7 +221,10 @@ class ResultScreen extends StatelessWidget {
                       child: SizedBox(
                         height: 52,
                         child: ElevatedButton.icon(
-                          onPressed: () => MapService.openNearbyShop(),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const NearbyShopsMapScreen()),
+                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.surfaceVariant,
                             foregroundColor: AppColors.onSurfaceVariant,
