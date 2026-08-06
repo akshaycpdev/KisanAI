@@ -13,7 +13,7 @@ import 'package:agriai_app/main.dart';
 void main() {
   testWidgets('App launches without crashing', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const AgriAIApp());
+    await tester.pumpWidget(const KISANAIApp());
 
     // Just verify the app builds and renders a MaterialApp without throwing.
     expect(find.byType(MaterialApp), findsOneWidget);
