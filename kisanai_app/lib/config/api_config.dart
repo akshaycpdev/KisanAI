@@ -15,7 +15,7 @@ class ApiConfig {
   ApiConfig._();
 
   /// Change this one line to switch targets.
-  static const String baseUrl = "http://10.0.2.2:8000";
+  static const String baseUrl = "https://kisanai-adno.onrender.com";
 
   // Prediction / plant scan
   static const String predictEndpoint = "$baseUrl/predict";
