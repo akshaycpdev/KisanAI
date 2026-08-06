@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../home/home_dashboard_screen.dart';
 import '../market/market_prices_screen.dart';
 import '../chat/chat_screen.dart';
-import '../history/history_screen.dart';
+import '../reports/reports_screen.dart';
 import '../profile/profile_screen.dart';
 import '../../widgets/app_bottom_nav.dart';
 
@@ -21,7 +21,7 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
     HomeDashboardScreen(),
     MarketPricesScreen(),
     ChatScreen(),
-    HistoryScreen(),
+    ReportsScreen(),
     ProfileScreen(),
   ];
 

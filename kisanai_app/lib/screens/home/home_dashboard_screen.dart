@@ -9,7 +9,7 @@ import '../market/market_prices_screen.dart';
 import '../../schemas/agricultural_schemes_screen.dart';
 import '../fertilizer/fertilizer_recommendation_screen.dart';
 import '../../satellite/satellite_monitoring_screen.dart';
-import '../history/history_screen.dart';
+import '../reports/reports_screen.dart';
 import '../../models/weather_model.dart';
 import '../../models/disease_risk_model.dart';
 import '../../services/weather_service.dart';
@@ -327,13 +327,7 @@ class _QuickActionsGrid extends StatelessWidget {
   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SatelliteMonitoringScreen())),
 ),
       _ActionItem(Icons.assessment_outlined, 'Reports', AppColors.onSurfaceVariant,
-          () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("Reports Coming Soon"),
-              ),
-            );
-          }),
+    () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsScreen()))),
     ];
 
     return GridView.builder(
