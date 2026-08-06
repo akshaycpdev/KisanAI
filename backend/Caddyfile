@@ -1,0 +1,10 @@
+# Caddyfile - automatic HTTPS reverse proxy for the AgriAI backend.
+#
+# Replace api.yourdomain.com with your real subdomain before deploying.
+# Caddy will automatically request and renew a free Let's Encrypt
+# certificate for this domain the first time it starts - no manual
+# certbot/openssl steps needed.
+
+api.yourdomain.com {
+    reverse_proxy backend:8000
+}

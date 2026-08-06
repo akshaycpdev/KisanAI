@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:16
+    container_name: agriai
+    restart: always
+    environment:
+      POSTGRES_USER: agriai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: agriai
+    # NOTE: no "ports:" here on purpose. In production, Postgres should
+    # NEVER be reachable from the public internet - only the backend
+    # container (on the same private Docker network, via hostname "db")
+    # needs to reach it. If you need pgAdmin access on the server itself,
+    # SSH-tunnel into the server rather than exposing 5432/5433 publicly.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agriai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agriai-backend
+    restart: always
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: postgresql://agriai:${POSTGRES_PASSWORD}@db:5432/agriai
+
+    # NOTE: no "ports:" here either - the backend is only reached through
+    # Caddy (below), which terminates HTTPS and proxies to it internally.
+    # Publishing 8000 directly would let anyone bypass HTTPS entirely.
+
+    # NOTE: no bind-mount of the source code in production - the image
+    # built by the Dockerfile is what runs, so code changes require a
+    # rebuild+redeploy rather than live-editing files on the server.
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: agriai-caddy
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

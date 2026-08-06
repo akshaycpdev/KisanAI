@@ -60,10 +60,13 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
-        <!-- Required on Android 11+ (API 30+) so the camera app is visible to the
-             package-visibility system when image_picker launches ACTION_IMAGE_CAPTURE. -->
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE"/>
+        </intent>
+        <!-- Required for url_launcher to open https:// links (Android 11+ / API 30+) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

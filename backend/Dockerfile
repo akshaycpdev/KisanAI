@@ -15,6 +15,11 @@ COPY . .
 
 EXPOSE 8000
 
-# Gunicorn manages worker processes and restarts them if one dies,
-# uvicorn workers give async support. This replaces "uvicorn --reload".
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# Render (and most PaaS platforms) assign a dynamic port via the PORT
+# env var and expect the app to bind to it - defaulting to 8000 for
+# local/docker-compose use where PORT isn't set. Using shell form (not
+# exec array) so ${PORT} actually gets expanded at container start.
+# --reload is dropped here since it's a dev-only convenience (enables
+# file-watching) that adds overhead and isn't meaningful in a built,
+# deployed image.
+CMD uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}

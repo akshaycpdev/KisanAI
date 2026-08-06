@@ -3,13 +3,15 @@ import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 import '../models/satellite_model.dart';
+import 'backend_exception.dart';
 
 /// Talks to GET/POST /satellite/polygons and POST /satellite/imagery on the
 /// KISANAI backend (which itself proxies the Agromonitoring API).
 class SatelliteService {
   /// Fields (polygons) the farmer has already registered.
   static Future<List<SatellitePolygon>> listPolygons() async {
-    final response = await http.get(Uri.parse(ApiConfig.satellitePolygonsEndpoint));
+    final response = await guardedHttp(
+        () => http.get(Uri.parse(ApiConfig.satellitePolygonsEndpoint)));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as List<dynamic>;
@@ -28,11 +30,11 @@ class SatelliteService {
     required String name,
     required List<List<double>> coordinates,
   }) async {
-    final response = await http.post(
+    final response = await guardedHttp(() => http.post(
       Uri.parse(ApiConfig.satellitePolygonsEndpoint),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({"name": name, "coordinates": coordinates}),
-    );
+    ));
 
     if (response.statusCode == 200) {
       return SatellitePolygon.fromJson(
@@ -55,7 +57,7 @@ class SatelliteService {
     final startTs =
         start ?? (now.subtract(const Duration(days: 30)).millisecondsSinceEpoch ~/ 1000);
 
-    final response = await http.post(
+    final response = await guardedHttp(() => http.post(
       Uri.parse(ApiConfig.satelliteImageryEndpoint),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
@@ -63,7 +65,7 @@ class SatelliteService {
         "start": startTs,
         "end": endTs,
       }),
-    );
+    ));
 
     if (response.statusCode == 200) {
       return SatelliteImagerySearchResult.fromJson(

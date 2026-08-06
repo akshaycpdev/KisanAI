@@ -10,7 +10,15 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-2004}
       POSTGRES_DB: agriai
     ports:
-      - "5432:5432"
+      # Host port 5433 (not 5432) on purpose: a native PostgreSQL
+      # install on Windows commonly owns host port 5432 already, which
+      # can shadow this container's port on "localhost" even though
+      # docker-compose reports it as mapped. Using 5433 removes any
+      # ambiguity about which Postgres pgAdmin/host tools are hitting.
+      # This does NOT affect the backend container itself - it talks to
+      # Postgres over the internal Docker network as "db:5432" (see
+      # DATABASE_URL below), never through this host port mapping.
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

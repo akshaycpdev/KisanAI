@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 import '../models/maps_model.dart';
+import 'backend_exception.dart';
 
 /// Talks to POST /maps/geocode and POST /maps/nearby-shops on the KISANAI
 /// backend. Unlike [MapService] (which just opens an external Google Maps
@@ -10,11 +11,11 @@ import '../models/maps_model.dart';
 /// list of nearby fertilizer/agri shops with names, ratings and distance.
 class BackendMapsService {
   static Future<GeocodeResult> geocode(String address) async {
-    final response = await http.post(
+    final response = await guardedHttp(() => http.post(
       Uri.parse(ApiConfig.mapsGeocodeEndpoint),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({"address": address}),
-    );
+    ));
 
     if (response.statusCode == 200) {
       return GeocodeResult.fromJson(
@@ -31,7 +32,7 @@ class BackendMapsService {
     int radiusM = 5000,
     String keyword = "fertilizer shop",
   }) async {
-    final response = await http.post(
+    final response = await guardedHttp(() => http.post(
       Uri.parse(ApiConfig.mapsNearbyShopsEndpoint),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
@@ -40,7 +41,7 @@ class BackendMapsService {
         "radius_m": radiusM,
         "keyword": keyword,
       }),
-    );
+    ));
 
     if (response.statusCode == 200) {
       return NearbyShopsResult.fromJson(

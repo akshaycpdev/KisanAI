@@ -1,0 +1,6 @@
+torch
+torchvision
+imagehash
+scikit-learn
+Pillow
+numpy

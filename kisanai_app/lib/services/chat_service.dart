@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import 'backend_exception.dart';
 
 class ChatService {
   static Future<String> sendMessage({
@@ -11,7 +12,7 @@ class ChatService {
     String? disease,
     double? confidence,
   }) async {
-    final response = await http.post(
+    final response = await guardedHttp(() => http.post(
       Uri.parse(ApiConfig.chatEndpoint),
       headers: {
         "Content-Type": "application/json",
@@ -23,7 +24,7 @@ class ChatService {
         "disease": disease,
         "confidence": confidence,
       }),
-    );
+    ));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);

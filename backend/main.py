@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -9,12 +11,34 @@ from api.market_api import router as market_router
 from api.fertilizer import router as fertilizer_router
 from api.maps_api import router as maps_router
 from api.satellite_api import router as satellite_router
+from database.database import engine, Base, check_db_connection
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("agriai.main")
 
 
 app = FastAPI(
     title="KISANAI API",
     version="1.0.0",
 )
+
+
+@app.on_event("startup")
+def on_startup():
+    """
+    Verify PostgreSQL is reachable and create any missing tables.
+    This makes DB problems visible in the server logs immediately,
+    instead of failing silently on every save_* call.
+    """
+    if check_db_connection():
+        Base.metadata.create_all(bind=engine)
+        logger.info("[startup] PostgreSQL tables verified/created.")
+    else:
+        logger.error(
+            "[startup] Backend is running WITHOUT a working PostgreSQL "
+            "connection. All chat/prediction/market/scheme/fertilizer "
+            "data will fail to save until this is fixed."
+        )
 
 app.add_middleware(
     CORSMiddleware,

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import 'backend_exception.dart';
 
 class ApiService {
   /// Kept for backwards compatibility with any code that referenced this
@@ -21,7 +22,10 @@ class ApiService {
       ),
     );
 
-    var response = await request.send();
+    // Plant-disease detection only runs on the backend's ML model, so if the
+    // backend is off there is no local fallback for this call — surface a
+    // clear, actionable message instead of a raw socket/timeout error.
+    var response = await guardedHttpStream(() => request.send());
 
     var body = await response.stream.bytesToString();
 

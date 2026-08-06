@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 import '../models/scheme_model.dart';
+import 'backend_exception.dart';
 
 /// Talks to GET /schemes and POST /schemes/recommend on the KISANAI backend.
 class SchemeService {
@@ -13,7 +14,7 @@ class SchemeService {
       queryParameters: search.isNotEmpty ? {"search": search} : null,
     );
 
-    final response = await http.get(uri);
+    final response = await guardedHttp(() => http.get(uri));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as List<dynamic>;
@@ -29,11 +30,11 @@ class SchemeService {
     required String crop,
     required String state,
   }) async {
-    final response = await http.post(
+    final response = await guardedHttp(() => http.post(
       Uri.parse(ApiConfig.schemesRecommendEndpoint),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({"crop": crop, "state": state}),
-    );
+    ));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as List<dynamic>;

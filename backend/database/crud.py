@@ -1,3 +1,5 @@
+import logging
+
 from database.database import SessionLocal
 from database.models import (
     ChatHistory,
@@ -8,13 +10,37 @@ from database.models import (
     FertilizerQuery,
 )
 
+logger = logging.getLogger("agriai.crud")
+
+
+def _save(record):
+    """
+    Shared save helper: commits `record` to PostgreSQL.
+
+    Always closes the session (even on failure) so a failed write can't
+    leak a connection out of the pool, and always rolls back a failed
+    transaction before closing. Re-raises so callers' try/except blocks
+    can log/handle it — but the session itself is never left dangling.
+    """
+    db = SessionLocal()
+    try:
+        db.add(record)
+        db.commit()
+        db.refresh(record)
+        return record
+    except Exception:
+        db.rollback()
+        logger.exception(
+            "[database] Failed to save %s to PostgreSQL",
+            type(record).__name__,
+        )
+        raise
+    finally:
+        db.close()
+
 
 def save_chat(user_id: str, question: str, answer: str):
-    db = SessionLocal()
-    chat = ChatHistory(user_id=user_id, question=question, answer=answer)
-    db.add(chat)
-    db.commit()
-    db.close()
+    return _save(ChatHistory(user_id=user_id, question=question, answer=answer))
 
 
 def save_prediction(
@@ -25,18 +51,16 @@ def save_prediction(
     filename: str = None,
     user_id: str = None,
 ):
-    db = SessionLocal()
-    record = PredictionHistory(
-        user_id=user_id,
-        filename=filename,
-        crop=crop,
-        disease=disease,
-        confidence=confidence,
-        inference_ms=inference_ms,
+    return _save(
+        PredictionHistory(
+            user_id=user_id,
+            filename=filename,
+            crop=crop,
+            disease=disease,
+            confidence=confidence,
+            inference_ms=inference_ms,
+        )
     )
-    db.add(record)
-    db.commit()
-    db.close()
 
 
 def save_severity(
@@ -46,17 +70,15 @@ def save_severity(
     filename: str = None,
     user_id: str = None,
 ):
-    db = SessionLocal()
-    record = SeverityHistory(
-        user_id=user_id,
-        filename=filename,
-        severity=severity,
-        confidence=confidence,
-        recommendation=recommendation,
+    return _save(
+        SeverityHistory(
+            user_id=user_id,
+            filename=filename,
+            severity=severity,
+            confidence=confidence,
+            recommendation=recommendation,
+        )
     )
-    db.add(record)
-    db.commit()
-    db.close()
 
 
 def save_scheme_query(
@@ -66,17 +88,15 @@ def save_scheme_query(
     state: str = None,
     result_count: int = None,
 ):
-    db = SessionLocal()
-    record = SchemeQuery(
-        query_type=query_type,
-        search_term=search_term,
-        crop=crop,
-        state=state,
-        result_count=result_count,
+    return _save(
+        SchemeQuery(
+            query_type=query_type,
+            search_term=search_term,
+            crop=crop,
+            state=state,
+            result_count=result_count,
+        )
     )
-    db.add(record)
-    db.commit()
-    db.close()
 
 
 def save_market_query(
@@ -86,17 +106,15 @@ def save_market_query(
     market: str = None,
     result_json: str = None,
 ):
-    db = SessionLocal()
-    record = MarketQuery(
-        commodity=commodity,
-        state=state,
-        district=district,
-        market=market,
-        result_json=result_json,
+    return _save(
+        MarketQuery(
+            commodity=commodity,
+            state=state,
+            district=district,
+            market=market,
+            result_json=result_json,
+        )
     )
-    db.add(record)
-    db.commit()
-    db.close()
 
 
 def save_fertilizer_query(
@@ -105,13 +123,11 @@ def save_fertilizer_query(
     soil: str,
     result_json: str = None,
 ):
-    db = SessionLocal()
-    record = FertilizerQuery(
-        crop=crop,
-        disease=disease,
-        soil=soil,
-        result_json=result_json,
+    return _save(
+        FertilizerQuery(
+            crop=crop,
+            disease=disease,
+            soil=soil,
+            result_json=result_json,
+        )
     )
-    db.add(record)
-    db.commit()
-    db.close()

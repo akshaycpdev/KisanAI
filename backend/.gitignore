@@ -19,11 +19,18 @@ __pycache__/
 *.db
 *.sqlite3
 
-# Large model weights (exceeds GitHub's 100MB limit)
+# Large model weights: excluded by default since they can exceed
+# GitHub's 100MB hard limit and bloat repo history. This project's
+# models/best_model.pth is ~79MB, which is under the limit, so it is
+# explicitly re-included below via the "!" negation so Render's build
+# actually has the trained weights to load. If you add other/larger
+# model files later, check their size against GitHub's 100MB limit
+# before assuming this pattern still applies.
 *.pth
 *.pt
 *.h5
 *.onnx
+!models/best_model.pth
 
 # Flutter / Dart
 .dart_tool/

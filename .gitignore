@@ -40,6 +40,8 @@ dataset/
 .pub/
 /build/
 /coverage/
+kisanai_app/crash_log.txt
+*.log
 
 # Symbolication & obfuscation
 app.*.symbols
