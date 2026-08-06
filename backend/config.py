@@ -26,6 +26,11 @@ class Settings:
     # --- Maps ---
     GOOGLE_MAPS_API_KEY: str = os.getenv("GOOGLE_MAPS_API_KEY", "")
 
+    # Nominatim's usage policy requires a real contact (email or URL) in
+    # the User-Agent header of every request. Set this in .env / Render env vars.
+    CONTACT_EMAIL: str = os.getenv("CONTACT_EMAIL", "")
+    
+    
     # --- Satellite / Agromonitoring ---
     AGRO_API_KEY: str = os.getenv("AGRO_API_KEY", "")
 
