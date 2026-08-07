@@ -8,7 +8,13 @@ class KISANAIModel(nn.Module):
         weights = models.EfficientNet_B0_Weights.DEFAULT if pretrained else None
         base = models.efficientnet_b0(weights=weights)
         base.classifier[1] = nn.Linear(base.classifier[1].in_features, num_classes)
-        self.model = base
+        # Copy layers directly so state_dict keys match the checkpoint
+        self.features = base.features
+        self.avgpool = base.avgpool
+        self.classifier = base.classifier
 
     def forward(self, x):
-        return self.model(x)
+        x = self.features(x)
+        x = self.avgpool(x)
+        x = x.flatten(1)
+        return self.classifier(x)
