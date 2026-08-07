@@ -11,10 +11,11 @@ AGMARKNET_API_KEY = os.getenv("AGMARKNET_API_KEY")
 
 
 # Example request model
-class MarketPriceRequest:
+from pydantic import BaseModel
+
+class MarketPriceRequest(BaseModel):
     commodity: str
     state: str | None = None
-
 
 @router.post("/market/price")
 async def get_market_price(body: MarketPriceRequest):
