@@ -4,7 +4,7 @@ class SeverityService {
   static SeverityModel getSeverity(double confidence) {
     if (confidence >= 90) {
       return SeverityModel(
-        severity: "Low",
+        severity: "High",
         confidence: confidence,
         recommendation:
             "Disease confidence is high. Begin treatment immediately.",
@@ -21,7 +21,7 @@ class SeverityService {
     }
 
     return SeverityModel(
-      severity: "High",
+      severity: "Low",
       confidence: confidence,
       recommendation:
           "Prediction confidence is low. Capture another image or consult an agricultural expert.",

@@ -1,29 +1,34 @@
 class ProfileModel {
   final String name;
   final String phone;
-  final String village;
-  final String district;
-  final String state;
+  final String location;
   final String crop;
 
   ProfileModel({
     required this.name,
     required this.phone,
-    required this.village,
-    required this.district,
-    required this.state,
+    required this.location,
     required this.crop,
   });
 
-  String get location => "$village, $district, $state";
-
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
+    // Prefer a single "location" field (what the profile edit screen
+    // actually collects). Fall back to reconstructing it from the old
+    // village/district/state shape in case any data was saved before
+    // this model was simplified, so existing users don't lose their
+    // saved profile.
+    String location = (json["location"] as String?) ?? "";
+    if (location.isEmpty) {
+      final parts = [json["village"], json["district"], json["state"]]
+          .whereType<String>()
+          .where((s) => s.isNotEmpty);
+      location = parts.join(", ");
+    }
+
     return ProfileModel(
       name: json["name"] ?? "",
       phone: json["phone"] ?? "",
-      village: json["village"] ?? "",
-      district: json["district"] ?? "",
-      state: json["state"] ?? "",
+      location: location,
       crop: json["crop"] ?? "",
     );
   }
@@ -32,9 +37,7 @@ class ProfileModel {
     return {
       "name": name,
       "phone": phone,
-      "village": village,
-      "district": district,
-      "state": state,
+      "location": location,
       "crop": crop,
     };
   }

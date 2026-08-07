@@ -37,6 +37,9 @@ class ApiConfig {
   static const String schemesEndpoint = "$baseUrl/schemes";
   static const String schemesRecommendEndpoint = "$baseUrl/schemes/recommend";
 
+  // Geocoding (address -> lat/lng via Nominatim, proxied through the backend)
+  static const String mapsGeocodeEndpoint = "$baseUrl/maps/geocode";
+
   // Nearby shops (OpenStreetMap data via Overpass, cached server-side —
   // see backend/services/maps_service.py). Routed through the backend
   // instead of calling Overpass directly from the device, so requests

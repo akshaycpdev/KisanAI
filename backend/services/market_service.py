@@ -105,9 +105,16 @@ class MarketService:
         one it got.
         """
         records = await MarketService._fetch_live_records(crop, state)
-        live = records is not None
 
-        if not records:
+        # `records` is None only when the live fetch itself failed (no key,
+        # network error, bad response) - see _fetch_live_records. An empty
+        # list [] means the live call succeeded but simply found nothing,
+        # which is still "live" data and should NOT be silently swapped for
+        # the cached snapshot (that would mislabel fallback data as live).
+        if records is None:
             records = MarketService._load_fallback_records()
+            live = False
+        else:
+            live = True
 
         return MarketService._summarize(crop, state, records, live)

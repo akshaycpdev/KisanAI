@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../config/app_languages.dart';
 import '../../l10n/app_locale.dart';
-import '../../models/farmer_model.dart';
-import '../../services/farmer_service.dart';
+import '../../models/profile_model.dart';
+import '../../services/profile_service.dart';
 import '../../services/notification_settings_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -38,13 +38,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> loadProfile() async {
-    final farmer = await FarmerService.getFarmer();
-    if (farmer == null) return;
+    final profile = await ProfileService.getProfile();
 
-    nameController.text = farmer.name.isNotEmpty ? farmer.name : nameController.text;
-    phoneController.text = farmer.phone;
-    locationController.text = farmer.location.isNotEmpty ? farmer.location : locationController.text;
-    cropController.text = farmer.crop.isNotEmpty ? farmer.crop : cropController.text;
+    nameController.text = profile.name.isNotEmpty ? profile.name : nameController.text;
+    phoneController.text = profile.phone;
+    locationController.text = profile.location.isNotEmpty ? profile.location : locationController.text;
+    cropController.text = profile.crop.isNotEmpty ? profile.crop : cropController.text;
 
     setState(() {});
   }
@@ -70,13 +69,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> saveProfile() async {
-    final farmer = FarmerModel(
+    final profile = ProfileModel(
       name: nameController.text,
       phone: phoneController.text,
       location: locationController.text,
       crop: cropController.text,
     );
-    await FarmerService.save(farmer);
+    await ProfileService.saveProfile(profile);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('profile_updated_snackbar'))));
   }
