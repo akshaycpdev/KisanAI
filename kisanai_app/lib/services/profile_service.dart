@@ -25,9 +25,7 @@ class ProfileService {
       return ProfileModel(
         name: "",
         phone: "",
-        village: "",
-        district: "",
-        state: "",
+        location: "",
         crop: "",
       );
     }

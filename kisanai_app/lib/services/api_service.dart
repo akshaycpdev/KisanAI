@@ -9,6 +9,23 @@ class ApiService {
   /// directly. Prefer ApiConfig.baseUrl going forward.
   static const String baseUrl = ApiConfig.baseUrl;
 
+  /// Backend only accepts image/jpeg, image/png, image/webp, image/jpg.
+  /// `http.MultipartFile.fromPath` normally guesses the Content-Type from
+  /// the file's extension - but files from image_picker (especially camera
+  /// captures) often sit at a cache path with no recognizable extension,
+  /// so the guess falls back to "application/octet-stream" and the
+  /// backend rejects the upload with a 415. Forcing a known-good filename
+  /// here ensures a correct, allowed Content-Type is always sent.
+  static String _uploadFilename(String path) {
+    final lower = path.toLowerCase();
+    if (lower.endsWith(".png")) return "upload.png";
+    if (lower.endsWith(".webp")) return "upload.webp";
+    // image_picker defaults to JPEG output on both Android and iOS when
+    // imageQuality is set (as plant_scan_screen.dart does), so this is a
+    // safe default for anything else, including extension-less cache paths.
+    return "upload.jpg";
+  }
+
   static Future<Map<String, dynamic>> predict(String imagePath) async {
     var request = http.MultipartRequest(
       "POST",
@@ -19,6 +36,7 @@ class ApiService {
       await http.MultipartFile.fromPath(
         "file",
         imagePath,
+        filename: _uploadFilename(imagePath),
       ),
     );
 
