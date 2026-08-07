@@ -8,6 +8,25 @@ from config import settings
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 
+# In-memory cache for nearby_shops results: {cache_key: (timestamp, result_dict)}.
+# Keeps repeated lookups of the same area fast and shields the app from
+# Overpass's free-tier rate limits — a live call only happens once per
+# area every _CACHE_TTL_SECONDS, everything else is served instantly
+# from memory. If a live call ever fails (rate limited, network issue),
+# we fall back to serving stale cached data rather than erroring out,
+# so a demo never shows a blank/broken screen.
+# NOTE: this cache lives in process memory, so it resets on every
+# server restart/redeploy — fine for this use case (shop locations
+# rarely change), not meant as a durable data store.
+_shop_cache: dict = {}
+_CACHE_TTL_SECONDS = 6 * 60 * 60  # 6 hours
+
+
+def _cache_key(latitude: float, longitude: float, radius_m: int, keyword: str) -> tuple:
+    # Round coordinates to ~1.1km grid cells so nearby taps in the same
+    # area reuse the same cache entry instead of each being a cache miss.
+    return (round(latitude, 2), round(longitude, 2), radius_m, keyword.lower())
+
 # Nominatim's usage policy requires a descriptive User-Agent and caps
 # usage at ~1 request/second for the public instance.
 # https://operations.osmfoundation.org/policies/nominatim/
@@ -98,11 +117,46 @@ class MapsService:
     def nearby_shops(
         latitude: float,
         longitude: float,
-        radius_m: int = 5000,
+        radius_m: int = 50000,
         keyword: str = "fertilizer shop",
     ):
-        """Find nearby agri/fertilizer/garden shops using the Overpass API
-        (queries live OpenStreetMap data — free, no API key required)."""
+        """Find nearby agri/fertilizer/garden shops. Serves from an
+        in-memory cache when available (fast, and immune to Overpass
+        rate limits); only hits the live Overpass API on a cache miss
+        or once the cache entry has expired. If a live call fails, we
+        fall back to serving stale cached data (if any exists) instead
+        of erroring out — so a temporary Overpass hiccup never breaks
+        the screen for a real user (or a demo)."""
+        key = _cache_key(latitude, longitude, radius_m, keyword)
+        cached = _shop_cache.get(key)
+        now = time.monotonic()
+
+        if cached and (now - cached[0]) < _CACHE_TTL_SECONDS:
+            return cached[1]
+
+        result = MapsService._fetch_nearby_shops_live(latitude, longitude, radius_m, keyword)
+
+        if result["status"] in ("OK", "ZERO_RESULTS"):
+            _shop_cache[key] = (now, result)
+            return result
+
+        # Live call failed (network error, rate limited, etc). Serve
+        # stale cached data if we have any for this area, rather than
+        # showing an error for what might just be a transient hiccup.
+        if cached:
+            print(f"[maps_service] Live Overpass call failed ({result.get('error_message')}); serving stale cached data for {key}.")
+            return cached[1]
+
+        return result
+
+    @staticmethod
+    def _fetch_nearby_shops_live(
+        latitude: float,
+        longitude: float,
+        radius_m: int,
+        keyword: str,
+    ):
+        """Queries the live Overpass API (no API key required)."""
         tags = _tags_for_keyword(keyword)
         tag_filters = "".join(
             f'node["{k}"="{v}"](around:{radius_m},{latitude},{longitude});'
@@ -110,7 +164,7 @@ class MapsService:
             for k, v in tags
         )
         query = f"""
-        [out:json][timeout:25];
+        [out:json][timeout:40];
         (
           {tag_filters}
         );
@@ -119,7 +173,7 @@ class MapsService:
 
         try:
             response = requests.post(
-                OVERPASS_URL, data={"data": query}, timeout=30
+                OVERPASS_URL, data={"data": query}, timeout=45
             )
             response.raise_for_status()
             data = response.json()

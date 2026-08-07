@@ -37,6 +37,12 @@ class ApiConfig {
   static const String schemesEndpoint = "$baseUrl/schemes";
   static const String schemesRecommendEndpoint = "$baseUrl/schemes/recommend";
 
+  // Nearby shops (OpenStreetMap data via Overpass, cached server-side —
+  // see backend/services/maps_service.py). Routed through the backend
+  // instead of calling Overpass directly from the device, so requests
+  // are fast and not subject to Overpass's free-tier rate limits.
+  static const String mapsNearbyShopsEndpoint = "$baseUrl/maps/nearby-shops";
+
   // Satellite field monitoring (Agromonitoring, proxied through the backend)
   static const String satellitePolygonsEndpoint = "$baseUrl/satellite/polygons";
   static const String satelliteImageryEndpoint = "$baseUrl/satellite/imagery";

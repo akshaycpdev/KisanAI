@@ -8,6 +8,11 @@ router = APIRouter(
     tags=["Maps"],
 )
 
+# Hardcoded location used for the pre-demo cache warm-up endpoint below.
+# Update these if your demo location changes.
+_DEMO_LATITUDE = 13.0688   # Moodabidri, Karnataka
+_DEMO_LONGITUDE = 74.9936
+
 
 @router.post("/geocode")
 def geocode_address(request: GeocodeRequest):
@@ -34,7 +39,30 @@ def get_nearby_shops(request: NearbyShopsRequest):
     if result["status"] not in ("OK", "ZERO_RESULTS"):
         raise HTTPException(
             status_code=502,
-            detail=f"Google Places API error (status: {result['status']}, message: {result.get('error_message')})",
+            detail=f"OpenStreetMap Overpass API error (status: {result['status']}, message: {result.get('error_message')})",
         )
 
     return result
+
+
+@router.get("/warm-demo-cache")
+def warm_demo_cache():
+    """Keeps the nearby-shops cache warm for the fixed demo location
+    (Moodabidri, Karnataka). Plain GET with no request body, so it's
+    easy to ping from a free cron service like cron-job.org — hit this
+    every few hours (less than the 6h cache TTL in maps_service.py) and
+    the demo location's shop data will always be served instantly from
+    cache, never depending on a live Overpass call during the demo
+    itself.
+    """
+    result = MapsService.nearby_shops(
+        latitude=_DEMO_LATITUDE,
+        longitude=_DEMO_LONGITUDE,
+        radius_m=50000,
+        keyword="fertilizer shop",
+    )
+    return {
+        "warmed": result["status"] in ("OK", "ZERO_RESULTS"),
+        "status": result["status"],
+        "shop_count": len(result.get("shops", [])),
+    }
