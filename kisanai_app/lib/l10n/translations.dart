@@ -78,6 +78,8 @@ class AppTranslations {
       'market_average': 'Average',
       'market_highest': 'Highest',
       'market_lowest': 'Lowest',
+      'market_live': 'Live',
+      'market_cached': 'Cached',
     },
     'hi': {
       'nav_home': 'होम',
@@ -148,6 +150,8 @@ class AppTranslations {
       'market_average': 'औसत',
       'market_highest': 'उच्चतम',
       'market_lowest': 'न्यूनतम',
+      'market_live': 'लाइव',
+      'market_cached': 'कैश्ड',
     },
     'as': {
       'nav_home': 'ঘৰ',

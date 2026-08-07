@@ -34,6 +34,9 @@ class Settings:
     # --- Satellite / Agromonitoring ---
     AGRO_API_KEY: str = os.getenv("AGRO_API_KEY", "")
 
+    # --- Market prices (Agmarknet / data.gov.in) ---
+    AGMARKNET_API_KEY: str = os.getenv("AGMARKNET_API_KEY", "")
+
     # --- Database ---
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL", "postgresql://agriai:agriai@localhost:5432/agriai"
@@ -62,3 +65,6 @@ if not settings.GOOGLE_MAPS_API_KEY:
 
 if not settings.AGRO_API_KEY:
     print("[config] Warning: AGRO_API_KEY is not set. Satellite functionality will fail.")
+
+if not settings.AGMARKNET_API_KEY:
+    print("[config] Warning: AGMARKNET_API_KEY is not set. Market prices will fall back to cached data only.")

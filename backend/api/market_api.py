@@ -12,8 +12,8 @@ router = APIRouter(
 )
 
 @router.post("/price")
-def get_market_price(request: MarketRequest):
-    prices = MarketService.get_prices(
+async def get_market_price(request: MarketRequest):
+    prices = await MarketService.get_prices(
         crop=request.commodity,
         state=request.state,
     )

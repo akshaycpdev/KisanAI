@@ -54,6 +54,11 @@ class MarketPriceResult {
   /// Set when the backend found no matching records.
   final String? message;
 
+  /// True if this data came from the live Agmarknet/data.gov.in API for
+  /// this request. False means the backend fell back to its cached
+  /// snapshot (no API key configured, live call failed, rate-limited, etc).
+  final bool live;
+
   MarketPriceResult({
     required this.commodity,
     this.state,
@@ -62,6 +67,7 @@ class MarketPriceResult {
     this.lowestPrice,
     this.markets = const [],
     this.message,
+    this.live = false,
   });
 
   bool get hasData => markets.isNotEmpty;
@@ -71,6 +77,7 @@ class MarketPriceResult {
       return MarketPriceResult(
         commodity: '',
         message: json['message'] as String?,
+        live: json['live'] as bool? ?? false,
       );
     }
 
@@ -83,6 +90,7 @@ class MarketPriceResult {
       markets: (json['markets'] as List<dynamic>? ?? [])
           .map((e) => MarketRecord.fromJson(e as Map<String, dynamic>))
           .toList(),
+      live: json['live'] as bool? ?? false,
     );
   }
 }

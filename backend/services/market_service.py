@@ -1,70 +1,70 @@
-import os
 import json
+import logging
+import os
+
 import httpx
-from fastapi import APIRouter
 
-router = APIRouter()
+from config import settings
 
-# API configuration
+logger = logging.getLogger("agriai.market_service")
+
+# data.gov.in "Current Daily Price of Various Commodities from Various
+# Markets (Mandi)" resource - this is the live Agmarknet feed.
 AGMARKNET_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
-AGMARKNET_API_KEY = os.getenv("AGMARKNET_API_KEY")
-
-
-# Example request model
-from pydantic import BaseModel
-
-class MarketPriceRequest(BaseModel):
-    commodity: str
-    state: str | None = None
-
-@router.post("/market/price")
-async def get_market_price(body: MarketPriceRequest):
-
-    params = {
-        "api-key": AGMARKNET_API_KEY,
-        "format": "json",
-        "limit": 50,
-        "filters[commodity]": body.commodity,
-    }
-
-    if body.state:
-        params["filters[state]"] = body.state
-
-    async with httpx.AsyncClient() as client:
-        response = await client.get(AGMARKNET_URL, params=params)
-        response.raise_for_status()
-        data = response.json()
-
-    records = data.get("records", [])
-
-    return {
-        "commodity": body.commodity,
-        "state": body.state,
-        "count": len(records),
-        "markets": records
-    }
 
 
 class MarketService:
 
     BASE_DIR = os.path.dirname(os.path.dirname(__file__))
-    FILE = os.path.join(BASE_DIR, "data", "market_prices.json")
+    # Local snapshot of the same resource, used only as a fallback when the
+    # live API is unreachable, rate-limited, or no key is configured - so
+    # the endpoint degrades gracefully instead of hard-failing.
+    FALLBACK_FILE = os.path.join(BASE_DIR, "data", "market_prices.json")
 
     @staticmethod
-    def get_prices(crop: str, state: str = None):
+    def _load_fallback_records() -> list[dict]:
+        try:
+            with open(MarketService.FALLBACK_FILE, encoding="utf-8") as f:
+                data = json.load(f)
+            return data.get("records", [])
+        except (OSError, json.JSONDecodeError) as e:
+            logger.error(f"[market_service] failed to load fallback snapshot: {e}")
+            return []
 
-        with open(MarketService.FILE, encoding="utf-8") as f:
-            data = json.load(f)
+    @staticmethod
+    async def _fetch_live_records(crop: str, state: str | None) -> list[dict] | None:
+        """Calls the live Agmarknet API. Returns None if it couldn't be reached
+        (missing key, network error, bad response) so the caller can fall back."""
+        if not settings.AGMARKNET_API_KEY:
+            logger.warning("[market_service] AGMARKNET_API_KEY not set, skipping live fetch.")
+            return None
 
-        records = data.get("records", [])
+        params = {
+            "api-key": settings.AGMARKNET_API_KEY,
+            "format": "json",
+            "limit": 100,
+            "filters[commodity]": crop,
+        }
+        if state:
+            params["filters[state]"] = state
 
-        # Filter by crop name
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                response = await client.get(AGMARKNET_URL, params=params)
+                response.raise_for_status()
+                data = response.json()
+            return data.get("records", [])
+        except (httpx.HTTPError, ValueError) as e:
+            logger.warning(f"[market_service] live Agmarknet fetch failed, falling back to cached data: {e}")
+            return None
+
+    @staticmethod
+    def _summarize(crop: str, state: str | None, records: list[dict], live: bool) -> dict:
         filtered = [
             r for r in records
             if crop.lower() in r.get("commodity", "").lower()
         ]
 
-        # Filter by state if provided
         if state:
             filtered = [
                 r for r in filtered
@@ -72,18 +72,17 @@ class MarketService:
             ]
 
         if not filtered:
-            return {"message": "No market data found."}
+            return {"message": "No market data found.", "live": live}
 
-        # Convert prices to float safely
         prices = []
         for r in filtered:
             try:
                 prices.append(float(r.get("modal_price", 0)))
-            except ValueError:
+            except (TypeError, ValueError):
                 continue
 
         if not prices:
-            return {"message": "No valid price data found."}
+            return {"message": "No valid price data found.", "live": live}
 
         return {
             "commodity": crop,
@@ -91,5 +90,24 @@ class MarketService:
             "average_price": round(sum(prices) / len(prices), 2),
             "highest_price": max(prices),
             "lowest_price": min(prices),
-            "markets": filtered[:10]
+            "markets": filtered[:10],
+            "live": live,
         }
+
+    @staticmethod
+    async def get_prices(crop: str, state: str | None = None) -> dict:
+        """Live mandi prices for `crop` (optionally filtered by `state`).
+
+        Tries the live Agmarknet/data.gov.in API first. If that fails for
+        any reason (no key configured, network issue, rate limit, bad
+        response), falls back to the last local snapshot so the app still
+        gets an answer - the response's `live` flag tells the caller which
+        one it got.
+        """
+        records = await MarketService._fetch_live_records(crop, state)
+        live = records is not None
+
+        if not records:
+            records = MarketService._load_fallback_records()
+
+        return MarketService._summarize(crop, state, records, live)
