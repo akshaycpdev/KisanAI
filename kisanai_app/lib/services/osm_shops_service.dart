@@ -77,12 +77,12 @@ class OsmShopsService {
       shops.add(AgriShop(
         id: map["place_id"]?.toString() ?? "$lat,$lon",
         name: name,
-        category: "Agriculture Shop",
+        category: map["category"]?.toString() ?? "Agriculture Shop",
         latitude: lat,
         longitude: lon,
         distanceMeters: distance,
         address: map["address"]?.toString(),
-        phone: null, // OSM data via this endpoint doesn't include phone yet
+        phone: map["phone"]?.toString(),
         openingHours: null,
       ));
     }

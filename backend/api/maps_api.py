@@ -66,3 +66,25 @@ def warm_demo_cache():
         "status": result["status"],
         "shop_count": len(result.get("shops", [])),
     }
+
+
+@router.post("/clear-cache")
+def clear_cache():
+    """Wipes the in-memory nearby-shops cache. Hit this after deploying
+    a change to the Overpass query logic to force fresh results on the
+    next /nearby-shops call, without needing a full server restart.
+
+    Example: curl -X POST https://<your-backend>/maps/clear-cache
+    """
+    return MapsService.clear_cache()
+
+
+@router.get("/cache-info")
+def cache_info():
+    """Diagnostic: lists what's currently cached (age, shop count per
+    area) so you can confirm whether results are fresh or stale, and
+    which query version produced them, straight from a browser.
+
+    Example: open https://<your-backend>/maps/cache-info
+    """
+    return MapsService.cache_info()
