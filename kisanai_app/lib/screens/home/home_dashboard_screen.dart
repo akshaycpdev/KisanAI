@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_locale.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_top_bar.dart';
@@ -17,17 +18,18 @@ import '../../services/weather_service.dart';
 import '../../services/location_service.dart';
 import '../../services/disease_risk_service.dart';
 
-/// Returns a greeting based on the current time of day:
+/// Returns a greeting KEY based on the current time of day (translated via
+/// context.tr in the widget that displays it):
 ///   5:00  -  11:59  -> Good Morning
 ///   12:00 -  16:59  -> Good Afternoon
 ///   17:00 -  23:59  -> Good Evening
 ///   00:00 -  4:59   -> Good Morning (wraps back around after midnight)
-String _timeBasedGreeting() {
+String _timeBasedGreetingKey() {
   final hour = DateTime.now().hour;
-  if (hour >= 5 && hour < 12) return 'Good Morning';
-  if (hour >= 12 && hour < 17) return 'Good Afternoon';
-  if (hour >= 17 && hour < 24) return 'Good Evening';
-  return 'Good Morning'; // hour is 0-4 (past midnight)
+  if (hour >= 5 && hour < 12) return 'greeting_morning';
+  if (hour >= 12 && hour < 17) return 'greeting_afternoon';
+  if (hour >= 17 && hour < 24) return 'greeting_evening';
+  return 'greeting_morning'; // hour is 0-4 (past midnight)
 }
 
 /// Maps an OpenWeather "condition" string (e.g. "Rain", "Clouds", "Clear")
@@ -124,7 +126,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${_timeBasedGreeting()}, Farmer', style: AppTextStyles.titleLg()),
+              Text('${context.tr(_timeBasedGreetingKey())}, ${context.tr('common_farmer')}', style: AppTextStyles.titleLg()),
               const SizedBox(height: 12),
               _WeatherCard(
                 weather: _weather,
@@ -137,11 +139,11 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                 _AlertCard(diseaseRisk: _diseaseRisk!),
               ],
               const SizedBox(height: 24),
-              Text('Quick Actions', style: AppTextStyles.titleLg()),
+              Text(context.tr('dashboard_quick_actions'), style: AppTextStyles.titleLg()),
               const SizedBox(height: 12),
               _QuickActionsGrid(),
               const SizedBox(height: 24),
-              Text('Recent Activity', style: AppTextStyles.titleLg()),
+              Text(context.tr('dashboard_recent_activity'), style: AppTextStyles.titleLg()),
               const SizedBox(height: 12),
               _RecentScanCard(),
               const SizedBox(height: 12),
@@ -196,11 +198,11 @@ class _WeatherCard extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              error ?? 'Weather unavailable',
+              error ?? context.tr('weather_unavailable'),
               style: AppTextStyles.labelMd(),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(onPressed: onRetry, child: Text(context.tr('common_retry'))),
         ],
       );
     }
@@ -237,7 +239,7 @@ class _WeatherCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.opacity, size: 16, color: AppColors.onSurfaceVariant),
                   const SizedBox(width: 4),
-                  Text('Humidity', style: AppTextStyles.labelMd()),
+                  Text(context.tr('weather_humidity'), style: AppTextStyles.labelMd()),
                 ],
               ),
               Text('${w.humidity}%', style: AppTextStyles.titleLg()),
@@ -271,7 +273,7 @@ class _AlertCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('High Disease Risk (${diseaseRisk.level})',
+                Text('${context.tr('disease_risk_high')} (${diseaseRisk.level})',
                     style: AppTextStyles.labelLg(color: AppColors.onErrorContainer).copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(
@@ -289,11 +291,11 @@ class _AlertCard extends StatelessWidget {
 
 class _ActionItem {
   final IconData icon;
-  final String label;
+  final String labelKey;
   final Color iconColor;
   final bool filled;
   final VoidCallback onTap;
-  _ActionItem(this.icon, this.label, this.iconColor, this.onTap, {this.filled = false});
+  _ActionItem(this.icon, this.labelKey, this.iconColor, this.onTap, {this.filled = false});
 }
 
 class _QuickActionsGrid extends StatelessWidget {
@@ -302,38 +304,38 @@ class _QuickActionsGrid extends StatelessWidget {
     final items = [
       _ActionItem(
   Icons.document_scanner_outlined,
-  'Scan Plant',
+  'action_scan_plant',
   AppColors.onPrimary,
   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlantScanScreen())),
   filled: true,
 ),
-      _ActionItem(Icons.smart_toy_outlined, 'AI Assistant', AppColors.primary,
+      _ActionItem(Icons.smart_toy_outlined, 'action_ai_assistant', AppColors.primary,
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen()))),
-      _ActionItem(Icons.storefront_outlined, 'Market Prices', AppColors.tertiary,
+      _ActionItem(Icons.storefront_outlined, 'action_market_prices', AppColors.tertiary,
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketPricesScreen()))),
       _ActionItem(
   Icons.map_outlined,
-  'Nearby Shops',
+  'action_nearby_shops',
   AppColors.tertiary,
   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NearbyShopsMapScreen())),
 ),
       _ActionItem(
   Icons.account_balance_outlined,
-  'Govt Schemes',
+  'action_govt_schemes',
   AppColors.secondary,
   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgriculturalSchemesScreen())),
 ),
-      _ActionItem(Icons.water_drop_outlined, 'Fertilizer', AppColors.onSurfaceVariant,
+      _ActionItem(Icons.water_drop_outlined, 'action_fertilizer', AppColors.onSurfaceVariant,
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FertilizerRecommendationScreen()))),
-      _ActionItem(Icons.psychology_outlined, 'Recommendations', AppColors.primary,
+      _ActionItem(Icons.psychology_outlined, 'action_recommendations', AppColors.primary,
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen()))),
       _ActionItem(
   Icons.satellite_alt_outlined,
-  'Satellite',
+  'action_satellite',
   AppColors.tertiary,
   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SatelliteMonitoringScreen())),
 ),
-      _ActionItem(Icons.assessment_outlined, 'Reports', AppColors.onSurfaceVariant,
+      _ActionItem(Icons.assessment_outlined, 'action_reports', AppColors.onSurfaceVariant,
     () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsScreen()))),
     ];
 
@@ -367,7 +369,7 @@ class _QuickActionsGrid extends StatelessWidget {
                 children: [
                   Icon(item.icon, size: 30, color: item.filled ? AppColors.onPrimary : item.iconColor),
                   Text(
-                    item.label,
+                    context.tr(item.labelKey),
                     style: AppTextStyles.labelLg(color: item.filled ? AppColors.onPrimary : AppColors.onSurface),
                   ),
                 ],
@@ -466,7 +468,7 @@ class _DailyTipCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Daily Farming Tip', style: AppTextStyles.labelLg()),
+                Text(context.tr('daily_tip_title'), style: AppTextStyles.labelLg()),
                 const SizedBox(height: 4),
                 Text(
                   'Optimal time for applying nitrogen fertilizer to your corn crops is early morning before 9 AM to minimize volatilization losses.',

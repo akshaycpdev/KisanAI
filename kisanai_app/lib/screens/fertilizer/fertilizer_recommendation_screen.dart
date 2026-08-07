@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_locale.dart';
 import '../../models/fertilizer_recommendation_model.dart';
 import '../../services/fertilizer_service.dart';
 import '../../theme/app_colors.dart';
@@ -85,7 +86,7 @@ class _FertilizerRecommendationScreenState extends State<FertilizerRecommendatio
                 Row(
                   children: [
                     IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.maybePop(context)),
-                    Text('Fertilizer Recommendation', style: AppTextStyles.titleLg()),
+                    Text(context.tr('fertilizer_title'), style: AppTextStyles.titleLg()),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -154,19 +155,19 @@ class _SelectorBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Get a recommendation', style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
+          Text(context.tr('fertilizer_get_recommendation'), style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _Dropdown(label: 'Crop', value: crop, items: crops, onChanged: onCropChanged)),
+              Expanded(child: _Dropdown(label: context.tr('fertilizer_crop_label'), value: crop, items: crops, onChanged: onCropChanged)),
               const SizedBox(width: 8),
-              Expanded(child: _Dropdown(label: 'Disease', value: disease, items: diseases, onChanged: onDiseaseChanged)),
+              Expanded(child: _Dropdown(label: context.tr('fertilizer_disease_label'), value: disease, items: diseases, onChanged: onDiseaseChanged)),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: _Dropdown(label: 'Soil type', value: soil, items: soils, onChanged: onSoilChanged)),
+              Expanded(child: _Dropdown(label: context.tr('fertilizer_soil_label'), value: soil, items: soils, onChanged: onSoilChanged)),
               const SizedBox(width: 8),
               SizedBox(
                 height: 48,
@@ -179,7 +180,7 @@ class _SelectorBar extends StatelessWidget {
                     elevation: 0,
                   ),
                   icon: const Icon(Icons.search, size: 18),
-                  label: Text('Search', style: AppTextStyles.labelMd(color: AppColors.onPrimary)),
+                  label: Text(context.tr('common_search'), style: AppTextStyles.labelMd(color: AppColors.onPrimary)),
                 ),
               ),
             ],
@@ -209,7 +210,9 @@ class _Dropdown extends StatelessWidget {
         fillColor: AppColors.surfaceContainerLow,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
       ),
-      items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, overflow: TextOverflow.ellipsis))).toList(),
+      items: items
+          .map((e) => DropdownMenuItem(value: e, child: Text(context.trTerm(e), overflow: TextOverflow.ellipsis)))
+          .toList(),
       onChanged: (v) {
         if (v != null) onChanged(v);
       },
@@ -237,7 +240,7 @@ class _ErrorCard extends StatelessWidget {
         children: [
           Text(message, style: AppTextStyles.bodyMd(color: AppColors.onErrorContainer)),
           const SizedBox(height: 10),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(onPressed: onRetry, child: Text(context.tr('common_retry'))),
         ],
       ),
     );
@@ -278,9 +281,9 @@ class _ResultView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${result.crop} · ${result.disease}',
+              Text('${context.trTerm(result.crop ?? '')} · ${context.trTerm(result.disease ?? '')}',
                   style: AppTextStyles.titleLg(color: AppColors.onPrimary).copyWith(fontWeight: FontWeight.bold)),
-              Text('Soil: ${result.soil}', style: AppTextStyles.bodyMd(color: AppColors.onPrimary.withValues(alpha: 0.85))),
+              Text('${context.tr('fertilizer_soil_label')}: ${context.trTerm(result.soil ?? '')}', style: AppTextStyles.bodyMd(color: AppColors.onPrimary.withValues(alpha: 0.85))),
               const SizedBox(height: 8),
               Text(result.fertilizer ?? '', style: AppTextStyles.labelLg(color: AppColors.onPrimary)),
               if (result.reason != null)
@@ -295,7 +298,7 @@ class _ResultView extends StatelessWidget {
             Expanded(
               child: _DetailTile(
                 icon: Icons.water_drop_outlined,
-                title: 'Dosage',
+                title: context.tr('fertilizer_dosage'),
                 value: result.dose ?? '—',
               ),
             ),
@@ -303,7 +306,7 @@ class _ResultView extends StatelessWidget {
             Expanded(
               child: _DetailTile(
                 icon: Icons.calendar_month_outlined,
-                title: 'Frequency',
+                title: context.tr('fertilizer_frequency'),
                 value: result.frequency ?? '—',
               ),
             ),
@@ -331,7 +334,7 @@ class _ResultView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Organic Alternative', style: AppTextStyles.labelLg()),
+                      Text(context.tr('fertilizer_organic_alt'), style: AppTextStyles.labelLg()),
                       Text(result.organic!, style: AppTextStyles.bodyMd()),
                     ],
                   ),

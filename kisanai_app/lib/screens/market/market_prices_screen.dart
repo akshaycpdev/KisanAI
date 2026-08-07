@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_locale.dart';
 import '../../models/market_price_model.dart';
 import '../../services/market_service.dart';
 import '../../theme/app_colors.dart';
@@ -22,6 +23,11 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
   bool _loading = false;
   String? _error;
 
+  // Canonical English names — always what gets sent to the backend.
+  // Displayed to the user via context.trTerm() so tapping a chip in any
+  // language still queries the right English commodity name.
+  static const _quickCrops = ['Rice', 'Wheat', 'Onion', 'Potato', 'Tomato', 'Maize', 'Sugarcane'];
+
   @override
   void initState() {
     super.initState();
@@ -34,9 +40,10 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
     super.dispose();
   }
 
-  Future<void> _search() async {
-    final commodity = _controller.text.trim();
-    if (commodity.isEmpty) return;
+  Future<void> _search({String? commodity}) async {
+    final query = (commodity ?? _controller.text).trim();
+    if (query.isEmpty) return;
+    if (commodity != null) _controller.text = commodity;
 
     setState(() {
       _loading = true;
@@ -44,7 +51,7 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
     });
 
     try {
-      final result = await MarketService.getPrices(commodity: commodity);
+      final result = await MarketService.getPrices(commodity: query);
       setState(() => _result = result);
     } catch (e) {
       setState(() => _error = "Couldn't reach the KISANAI server. Check that the backend is running "
@@ -70,7 +77,7 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
                     controller: _controller,
                     onSubmitted: (_) => _search(),
                     decoration: InputDecoration(
-                      hintText: 'Search crop, e.g. Rice, Wheat, Onion',
+                      hintText: context.tr('market_hint'),
                       prefixIcon: const Icon(Icons.search),
                       filled: true,
                       fillColor: AppColors.surfaceContainerLow,
@@ -90,19 +97,43 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
                           )
                         : const Icon(Icons.arrow_forward, color: AppColors.onPrimary),
-                    onPressed: _loading ? null : _search,
+                    onPressed: _loading ? null : () => _search(),
                   ),
                 ),
               ],
             ),
           ),
-          Expanded(child: _buildBody()),
+          Padding(
+            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+            child: SizedBox(
+              height: 34,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _quickCrops.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final crop = _quickCrops[index];
+                  final selected = _controller.text.trim().toLowerCase() == crop.toLowerCase();
+                  return ChoiceChip(
+                    label: Text(context.trTerm(crop)),
+                    selected: selected,
+                    onSelected: (_) => _search(commodity: crop),
+                    selectedColor: AppColors.primaryContainer,
+                    backgroundColor: AppColors.surfaceContainerLow,
+                    labelStyle: AppTextStyles.labelMd(color: selected ? AppColors.onPrimary : AppColors.onSurface),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide.none),
+                  );
+                },
+              ),
+            ),
+          ),
+          Expanded(child: _buildBody(context)),
         ],
       ),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(BuildContext context) {
     if (_loading && _result == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -115,7 +146,7 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
             children: [
               Text(_error!, style: AppTextStyles.bodyMd(), textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              TextButton(onPressed: _search, child: const Text('Retry')),
+              TextButton(onPressed: () => _search(), child: Text(context.tr('common_retry'))),
             ],
           ),
         ),
@@ -124,7 +155,7 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
     if (_result == null || !_result!.hasData) {
       return Center(
         child: Text(
-          _result?.message ?? 'Search for a commodity to see live mandi prices.',
+          _result?.message ?? context.tr('market_prompt'),
           style: AppTextStyles.bodyMd(),
         ),
       );
@@ -136,7 +167,7 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
       children: [
         _SummaryCard(result: result),
         const SizedBox(height: 12),
-        Text('Markets', style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
+        Text(context.tr('market_markets_label'), style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         ...result.markets.map((m) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -163,13 +194,13 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(result.commodity, style: AppTextStyles.titleLg(color: AppColors.onPrimary).copyWith(fontWeight: FontWeight.bold)),
+          Text(context.trTerm(result.commodity), style: AppTextStyles.titleLg(color: AppColors.onPrimary).copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _StatColumn(label: 'Average', value: result.averagePrice)),
-              Expanded(child: _StatColumn(label: 'Highest', value: result.highestPrice)),
-              Expanded(child: _StatColumn(label: 'Lowest', value: result.lowestPrice)),
+              Expanded(child: _StatColumn(label: context.tr('market_average'), value: result.averagePrice)),
+              Expanded(child: _StatColumn(label: context.tr('market_highest'), value: result.highestPrice)),
+              Expanded(child: _StatColumn(label: context.tr('market_lowest'), value: result.lowestPrice)),
             ],
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/language_service.dart';
+import 'crop_translations.dart';
 import 'translations.dart';
 
 /// Holds the app's currently selected language and notifies listeners
@@ -31,6 +32,15 @@ class AppLocaleController extends ChangeNotifier {
     if (value != null) return value;
     return AppTranslations.data['en']?[key] ?? key;
   }
+
+  /// Look up an agricultural DISPLAY term (crop/disease/soil name).
+  ///
+  /// [englishTerm] must stay the value actually sent to the backend —
+  /// this only swaps what's shown on screen. Falls back to [englishTerm]
+  /// itself when no translation exists yet, so it's always safe to call.
+  String translateTerm(String englishTerm) {
+    return AppTermTranslations.terms[_code]?[englishTerm] ?? englishTerm;
+  }
 }
 
 /// Makes the nearest [AppLocaleController] available to the widget tree and
@@ -49,7 +59,10 @@ class AppLocaleScope extends InheritedNotifier<AppLocaleController> {
   }
 }
 
-/// Usage: `context.tr('nav_home')`
+/// Usage: `context.tr('nav_home')` for UI strings, `context.trTerm('Rice')`
+/// for agricultural terms (crop/disease/soil names) that must keep their
+/// English value when sent to the backend.
 extension AppLocaleTranslationX on BuildContext {
   String tr(String key) => AppLocaleScope.of(this).translate(key);
+  String trTerm(String englishTerm) => AppLocaleScope.of(this).translateTerm(englishTerm);
 }

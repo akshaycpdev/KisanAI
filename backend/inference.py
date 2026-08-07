@@ -42,7 +42,7 @@ class Predictor:
         image_size=224,
     ):
         if model_path is None:
-            model_path = ROOT / "models" / "best_model.pth"
+            model_path = ROOT / "models" / "plant_disease_model.pt"
         elif not Path(model_path).is_absolute():
             model_path = ROOT / model_path
 

@@ -1,5 +1,47 @@
-import json
 import os
+import json
+import httpx
+from fastapi import APIRouter
+
+router = APIRouter()
+
+# API configuration
+AGMARKNET_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
+AGMARKNET_API_KEY = os.getenv("AGMARKNET_API_KEY")
+
+
+# Example request model
+class MarketPriceRequest:
+    commodity: str
+    state: str | None = None
+
+
+@router.post("/market/price")
+async def get_market_price(body: MarketPriceRequest):
+
+    params = {
+        "api-key": AGMARKNET_API_KEY,
+        "format": "json",
+        "limit": 50,
+        "filters[commodity]": body.commodity,
+    }
+
+    if body.state:
+        params["filters[state]"] = body.state
+
+    async with httpx.AsyncClient() as client:
+        response = await client.get(AGMARKNET_URL, params=params)
+        response.raise_for_status()
+        data = response.json()
+
+    records = data.get("records", [])
+
+    return {
+        "commodity": body.commodity,
+        "state": body.state,
+        "count": len(records),
+        "markets": records
+    }
 
 
 class MarketService:
@@ -13,25 +55,34 @@ class MarketService:
         with open(MarketService.FILE, encoding="utf-8") as f:
             data = json.load(f)
 
-        records = data["records"]
+        records = data.get("records", [])
 
+        # Filter by crop name
         filtered = [
             r for r in records
-            if crop.lower() in r["commodity"].lower()
+            if crop.lower() in r.get("commodity", "").lower()
         ]
 
+        # Filter by state if provided
         if state:
             filtered = [
                 r for r in filtered
-                if state.lower() == r["state"].lower()
+                if state.lower() == r.get("state", "").lower()
             ]
 
         if not filtered:
-            return {
-                "message": "No market data found."
-            }
+            return {"message": "No market data found."}
 
-        prices = [r["modal_price"] for r in filtered]
+        # Convert prices to float safely
+        prices = []
+        for r in filtered:
+            try:
+                prices.append(float(r.get("modal_price", 0)))
+            except ValueError:
+                continue
+
+        if not prices:
+            return {"message": "No valid price data found."}
 
         return {
             "commodity": crop,
