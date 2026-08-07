@@ -15,15 +15,19 @@ class OsmShopsService {
   OsmShopsService._();
 
   // Public Overpass mirrors, tried in order if one is slow/down.
+  // Note: overpass.openstreetmap.ru is deliberately excluded — some
+  // networks/ISPs/antivirus tools block .ru domains outright, which
+  // showed up as "Connection refused" rather than a clean timeout.
   static const List<String> _mirrors = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
-    "https://overpass.openstreetmap.ru/api/interpreter",
   ];
 
-  // Search radius expands through these steps (meters) until we have
-  // enough results or run out of mirrors/radii to try.
-  static const List<int> _radiiMeters = [10000, 25000, 50000, 100000];
+  // Single fixed search radius, as requested: ~50km around the farmer.
+  // (Previously this expanded through several radii/mirrors per search,
+  // which multiplies requests and risks Overpass rate-limiting on a
+  // free public mirror — a single 50km query is simpler and predictable.)
+  static const List<int> _radiiMeters = [50000];
 
   /// Fetches nearby agriculture shops around [latitude]/[longitude],
   /// expanding the search radius until at least [minResults] are found
@@ -34,6 +38,7 @@ class OsmShopsService {
     int minResults = 30,
   }) async {
     List<AgriShop> best = [];
+    Object? lastError;
 
     for (final radius in _radiiMeters) {
       try {
@@ -44,10 +49,20 @@ class OsmShopsService {
         );
         if (shops.length > best.length) best = shops;
         if (best.length >= minResults) break;
-      } catch (_) {
-        // Try the next (larger) radius / next mirror combination.
+      } catch (e) {
+        // Keep trying the next radius (if any), but remember the error —
+        // if every radius fails, we surface it instead of silently
+        // reporting "0 shops found" for what was actually a network failure.
+        lastError = e;
         continue;
       }
+    }
+
+    // Only throw if we have NO results AND every attempt genuinely failed.
+    // An empty list from a successful query (real "no shops nearby") is
+    // left alone and returned as-is.
+    if (best.isEmpty && lastError != null) {
+      throw lastError is Exception ? lastError : Exception(lastError.toString());
     }
 
     best.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
@@ -60,7 +75,7 @@ class OsmShopsService {
     required int radiusM,
   }) async {
     final query = """
-[out:json][timeout:25];
+[out:json][timeout:40];
 (
   node["shop"="agrarian"](around:$radiusM,$latitude,$longitude);
   way["shop"="agrarian"](around:$radiusM,$latitude,$longitude);
@@ -81,7 +96,19 @@ out center tags;
               Uri.parse(mirror),
               body: {"data": query},
             )
-            .timeout(const Duration(seconds: 20));
+            .timeout(const Duration(seconds: 40));
+
+        if (response.statusCode == 429) {
+          // Rate-limited by this mirror's free public instance. Give it a
+          // moment before trying the next mirror instead of hammering
+          // straight through — hitting the next one immediately often
+          // just trips the same limit again.
+          lastError = Exception(
+            "OpenStreetMap's free map service is temporarily busy (too many requests). Please wait a minute and try again.",
+          );
+          await Future.delayed(const Duration(seconds: 3));
+          continue;
+        }
 
         if (response.statusCode != 200) {
           lastError = Exception("Overpass returned ${response.statusCode}");

@@ -37,11 +37,6 @@ class ApiConfig {
   static const String schemesEndpoint = "$baseUrl/schemes";
   static const String schemesRecommendEndpoint = "$baseUrl/schemes/recommend";
 
-  // Maps (Google geocoding / nearby-shops, proxied through the backend
-  // so the Google Maps API key never ships inside the app)
-  static const String mapsGeocodeEndpoint = "$baseUrl/maps/geocode";
-  static const String mapsNearbyShopsEndpoint = "$baseUrl/maps/nearby-shops";
-
   // Satellite field monitoring (Agromonitoring, proxied through the backend)
   static const String satellitePolygonsEndpoint = "$baseUrl/satellite/polygons";
   static const String satelliteImageryEndpoint = "$baseUrl/satellite/imagery";

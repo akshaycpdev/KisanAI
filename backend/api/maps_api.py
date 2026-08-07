@@ -34,7 +34,7 @@ def get_nearby_shops(request: NearbyShopsRequest):
     if result["status"] not in ("OK", "ZERO_RESULTS"):
         raise HTTPException(
             status_code=502,
-            detail=f"Google Places API error (status: {result['status']}, message: {result.get('error_message')})",
+            detail=f"OpenStreetMap Overpass API error (status: {result['status']}, message: {result.get('error_message')})",
         )
 
     return result

@@ -35,12 +35,14 @@ class _NearbyShopsMapScreenState extends State<NearbyShopsMapScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       state = _LoadState.loading;
       errorMessage = null;
     });
 
     final position = await LocationService.getLocation();
+    if (!mounted) return;
     if (position == null) {
       setState(() => state = _LoadState.locationDenied);
       return;
@@ -54,14 +56,16 @@ class _NearbyShopsMapScreenState extends State<NearbyShopsMapScreen> {
         longitude: position.longitude,
         minResults: 30,
       );
+      if (!mounted) return;
       setState(() {
         userLocation = me;
         shops = found;
         state = _LoadState.ready;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        errorMessage = e.toString();
+        errorMessage = e.toString().replaceFirst('Exception: ', '');
         state = _LoadState.error;
       });
     }
@@ -165,7 +169,7 @@ class _NearbyShopsMapScreenState extends State<NearbyShopsMapScreen> {
           mapController: mapController,
           options: MapOptions(
             initialCenter: me,
-            initialZoom: 13,
+            initialZoom: 9,
             minZoom: 3,
             maxZoom: 18,
           ),
