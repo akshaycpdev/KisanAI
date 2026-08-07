@@ -98,7 +98,7 @@ class MapsService:
     def nearby_shops(
         latitude: float,
         longitude: float,
-        radius_m: int = 50000,
+        radius_m: int = 5000,
         keyword: str = "fertilizer shop",
     ):
         """Find nearby agri/fertilizer/garden shops using the Overpass API
@@ -110,7 +110,7 @@ class MapsService:
             for k, v in tags
         )
         query = f"""
-        [out:json][timeout:40];
+        [out:json][timeout:25];
         (
           {tag_filters}
         );
@@ -119,7 +119,7 @@ class MapsService:
 
         try:
             response = requests.post(
-                OVERPASS_URL, data={"data": query}, timeout=45
+                OVERPASS_URL, data={"data": query}, timeout=30
             )
             response.raise_for_status()
             data = response.json()
