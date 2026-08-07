@@ -31,7 +31,10 @@ def _cache_key(latitude: float, longitude: float, radius_m: int, keyword: str) -
 # usage at ~1 request/second for the public instance.
 # https://operations.osmfoundation.org/policies/nominatim/
 _contact = settings.CONTACT_EMAIL or "no-contact-set"
-HEADERS = {"User-Agent": f"{settings.APP_NAME}/{settings.APP_VERSION} (contact: {_contact})"}
+HEADERS = {
+    "User-Agent": f"{settings.APP_NAME}/{settings.APP_VERSION} (contact: {_contact})",
+    "Accept": "application/json",
+}
 
 if not settings.CONTACT_EMAIL:
     print(
@@ -174,7 +177,7 @@ class MapsService:
 
         try:
             response = requests.post(
-                OVERPASS_URL, data={"data": query}, timeout=45
+                OVERPASS_URL, data={"data": query}, headers=HEADERS, timeout=45
             )
             response.raise_for_status()
             data = response.json()
