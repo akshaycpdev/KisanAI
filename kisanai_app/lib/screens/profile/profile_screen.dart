@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../config/app_languages.dart';
+import '../../l10n/app_locale.dart';
 import '../../models/farmer_model.dart';
 import '../../services/farmer_service.dart';
+import '../../services/notification_settings_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_top_bar.dart';
 import '../auth/login_screen.dart';
+import 'about_kisanai_screen.dart';
+import 'language_selection_screen.dart';
+import 'privacy_terms_screen.dart';
 
 /// Matches Stitch farmer_profile: avatar header with edit action, farmer
 /// detail tiles (farm size / primary crop), app settings list, and logout.
@@ -22,10 +28,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final locationController = TextEditingController(text: 'Iowa, United States');
   final cropController = TextEditingController(text: 'Soybeans');
 
+  bool _notificationsEnabled = true;
+
   @override
   void initState() {
     super.initState();
     loadProfile();
+    _loadSettings();
   }
 
   Future<void> loadProfile() async {
@@ -40,6 +49,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() {});
   }
 
+  Future<void> _loadSettings() async {
+    final notificationsEnabled = await NotificationSettingsService.getEnabled();
+    if (!mounted) return;
+    setState(() => _notificationsEnabled = notificationsEnabled);
+  }
+
+  Future<void> _openLanguagePicker() async {
+    final currentCode = AppLocaleScope.of(context).code;
+    final selected = await Navigator.of(context).push<AppLanguage>(
+      MaterialPageRoute(builder: (_) => LanguageSelectionScreen(currentCode: currentCode)),
+    );
+    if (selected == null || !mounted) return;
+    await AppLocaleScope.of(context).setLanguage(selected.code);
+  }
+
+  Future<void> _toggleNotifications(bool value) async {
+    setState(() => _notificationsEnabled = value);
+    await NotificationSettingsService.setEnabled(value);
+  }
+
   Future<void> saveProfile() async {
     final farmer = FarmerModel(
       name: nameController.text,
@@ -49,7 +78,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     await FarmerService.save(farmer);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('profile_updated_snackbar'))));
   }
 
   Future<void> _showEditSheet() async {
@@ -58,27 +87,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (context) {
+      builder: (sheetContext) {
         return Padding(
           padding: EdgeInsets.only(
             left: 20,
             right: 20,
             top: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Edit Profile', style: AppTextStyles.titleLg()),
+              Text(context.tr('edit_profile_title'), style: AppTextStyles.titleLg()),
               const SizedBox(height: 16),
-              TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Name')),
+              TextField(controller: nameController, decoration: InputDecoration(labelText: context.tr('edit_profile_name'))),
               const SizedBox(height: 12),
-              TextField(controller: phoneController, decoration: const InputDecoration(labelText: 'Phone')),
+              TextField(controller: phoneController, decoration: InputDecoration(labelText: context.tr('edit_profile_phone'))),
               const SizedBox(height: 12),
-              TextField(controller: locationController, decoration: const InputDecoration(labelText: 'Location')),
+              TextField(controller: locationController, decoration: InputDecoration(labelText: context.tr('edit_profile_location'))),
               const SizedBox(height: 12),
-              TextField(controller: cropController, decoration: const InputDecoration(labelText: 'Primary Crop')),
+              TextField(controller: cropController, decoration: InputDecoration(labelText: context.tr('edit_profile_crop'))),
               const SizedBox(height: 20),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -88,9 +117,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 onPressed: () {
                   saveProfile();
-                  Navigator.pop(context);
+                  Navigator.pop(sheetContext);
                 },
-                child: const Text('Save'),
+                child: Text(context.tr('common_save')),
               ),
             ],
           ),
@@ -161,7 +190,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       const Icon(Icons.agriculture, size: 18, color: AppColors.onSurfaceVariant),
                       const SizedBox(width: 6),
-                      Text('Farmer Details', style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
+                      Text(context.tr('profile_farmer_details'), style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -171,10 +200,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Expanded(
                       child: _DetailCard(
                         icon: Icons.straighten,
-                        title: 'Farm Size',
-                        subtitle: 'Total Arable Land',
+                        title: context.tr('profile_farm_size'),
+                        subtitle: context.tr('profile_total_arable_land'),
                         value: '450',
-                        unit: 'Acres',
+                        unit: context.tr('profile_acres'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -183,8 +212,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         animation: cropController,
                         builder: (context, _) => _DetailCard(
                           icon: Icons.grass,
-                          title: 'Primary Crop',
-                          subtitle: 'Current Season',
+                          title: context.tr('profile_primary_crop'),
+                          subtitle: context.tr('profile_current_season'),
                           value: cropController.text,
                           unit: '',
                         ),
@@ -200,7 +229,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       const Icon(Icons.settings_outlined, size: 18, color: AppColors.onSurfaceVariant),
                       const SizedBox(width: 6),
-                      Text('App Settings', style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
+                      Text(context.tr('profile_app_settings'), style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -216,9 +245,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     type: MaterialType.transparency,
                     child: Column(
                       children: [
-                        _SettingsTile(icon: Icons.language, title: 'Language', trailing: 'English (US)', onTap: () {}),
+                        _SettingsTile(
+                          icon: Icons.language,
+                          title: context.tr('profile_language'),
+                          trailing: AppLanguages.byCode(AppLocaleScope.of(context).code).nativeName,
+                          onTap: _openLanguagePicker,
+                        ),
                         const Divider(height: 1),
-                        _SettingsTile(icon: Icons.notifications_active_outlined, title: 'Notifications', onTap: () {}),
+                        _SwitchSettingsTile(
+                          icon: Icons.notifications_active_outlined,
+                          title: context.tr('profile_notifications'),
+                          value: _notificationsEnabled,
+                          onChanged: _toggleNotifications,
+                        ),
                       ],
                     ),
                   ),
@@ -231,7 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       const Icon(Icons.help_outline, size: 18, color: AppColors.onSurfaceVariant),
                       const SizedBox(width: 6),
-                      Text('Support', style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
+                      Text(context.tr('profile_support'), style: AppTextStyles.labelLg().copyWith(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -247,9 +286,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     type: MaterialType.transparency,
                     child: Column(
                       children: [
-                        _SettingsTile(icon: Icons.info_outline, title: 'About KISANAI', onTap: () {}),
+                        _SettingsTile(
+                          icon: Icons.info_outline,
+                          title: context.tr('profile_about'),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const AboutKisanaiScreen()),
+                          ),
+                        ),
                         const Divider(height: 1),
-                        _SettingsTile(icon: Icons.shield_outlined, title: 'Privacy & Terms', onTap: () {}),
+                        _SettingsTile(
+                          icon: Icons.shield_outlined,
+                          title: context.tr('profile_privacy_terms'),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const PrivacyTermsScreen()),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -271,7 +322,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     icon: const Icon(Icons.logout, color: AppColors.error),
-                    label: Text('Logout', style: AppTextStyles.labelLg(color: AppColors.error)),
+                    label: Text(context.tr('profile_logout'), style: AppTextStyles.labelLg(color: AppColors.error)),
                   ),
                 ),
               ],
@@ -320,6 +371,28 @@ class _DetailCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SwitchSettingsTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  const _SwitchSettingsTile({required this.icon, required this.title, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      onTap: () => onChanged(!value),
+      leading: Icon(icon, color: AppColors.onSurfaceVariant),
+      title: Text(title, style: AppTextStyles.bodyLg()),
+      trailing: Switch(
+        value: value,
+        activeColor: AppColors.primary,
+        onChanged: onChanged,
       ),
     );
   }

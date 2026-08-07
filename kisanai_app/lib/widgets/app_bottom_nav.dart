@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_locale.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
 class _NavItemData {
   final IconData icon;
   final IconData activeIcon;
-  final String label;
-  const _NavItemData(this.icon, this.activeIcon, this.label);
+  final String labelKey;
+  const _NavItemData(this.icon, this.activeIcon, this.labelKey);
 }
 
 /// Shared bottom navigation bar matching the Stitch design: the active tab
@@ -19,11 +20,11 @@ class AppBottomNav extends StatelessWidget {
   const AppBottomNav({super.key, required this.currentIndex, required this.onTap});
 
   static const _items = [
-    _NavItemData(Icons.home_outlined, Icons.home, 'Home'),
-    _NavItemData(Icons.storefront_outlined, Icons.storefront, 'Market'),
-    _NavItemData(Icons.smart_toy_outlined, Icons.smart_toy, 'AI'),
-    _NavItemData(Icons.assessment_outlined, Icons.assessment, 'Reports'),
-    _NavItemData(Icons.person_outline, Icons.person, 'Profile'),
+    _NavItemData(Icons.home_outlined, Icons.home, 'nav_home'),
+    _NavItemData(Icons.storefront_outlined, Icons.storefront, 'nav_market'),
+    _NavItemData(Icons.smart_toy_outlined, Icons.smart_toy, 'nav_ai'),
+    _NavItemData(Icons.assessment_outlined, Icons.assessment, 'nav_reports'),
+    _NavItemData(Icons.person_outline, Icons.person, 'nav_profile'),
   ];
 
   @override
@@ -64,7 +65,7 @@ class AppBottomNav extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      item.label,
+                      context.tr(item.labelKey),
                       style: AppTextStyles.labelMd(
                         color: active ? AppColors.onSecondaryContainer : AppColors.onSurfaceVariant,
                       ).copyWith(fontWeight: active ? FontWeight.w600 : FontWeight.w500),

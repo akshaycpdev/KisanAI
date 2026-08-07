@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
     <application
-        android:label="agriai_app"
+        android:label="KISANAI"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
