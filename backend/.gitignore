@@ -30,7 +30,7 @@ __pycache__/
 *.pt
 *.h5
 *.onnx
-!models/best_model.pth
+!models/plant_disease_model.pt
 
 # Flutter / Dart
 .dart_tool/

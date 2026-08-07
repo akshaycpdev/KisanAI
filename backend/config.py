@@ -40,7 +40,7 @@ class Settings:
     )
 
     # --- Model ---
-    MODEL_PATH: Path = BASE_DIR / "models" / "best_model.pth"
+    MODEL_PATH: Path = BASE_DIR / "models" / "plant_disease_model.pt"
     CLASS_MAP_PATH: Path = BASE_DIR / "models" / "class_to_idx.json"
     IMAGE_SIZE: int = int(os.getenv("IMAGE_SIZE", 224))
 

@@ -52,9 +52,11 @@ def load_model(model_path: Path, num_classes: int) -> torch.nn.Module:
     model = KISANAIModel(num_classes=num_classes, pretrained=False)
 
     state_dict = torch.load(model_path, map_location=device)
-    # Some checkpoints wrap the weights under a "state_dict"/"model" key.
-    if isinstance(state_dict, dict) and "state_dict" in state_dict:
-        state_dict = state_dict["state_dict"]
+    if isinstance(state_dict, dict):
+        if "model_state" in state_dict:
+            state_dict = state_dict["model_state"]
+        elif "state_dict" in state_dict:
+            state_dict = state_dict["state_dict"]
 
     model.load_state_dict(state_dict)
     model.to(device)
