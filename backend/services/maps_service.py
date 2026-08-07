@@ -147,6 +147,7 @@ class MapsService:
             print(f"[maps_service] Live Overpass call failed ({result.get('error_message')}); serving stale cached data for {key}.")
             return cached[1]
 
+        print(f"[maps_service] Live Overpass call failed with no cache to fall back on for {key}: {result.get('error_message')}")
         return result
 
     @staticmethod
