@@ -56,8 +56,22 @@ jobs:
               }
               url = f"{AGMARKNET_URL}?{urllib.parse.urlencode(params)}"
               result = subprocess.run(
-                  ["curl", "-s", "--max-time", "20", url],
-                  capture_output=True, text=True,
+                  [
+                      "curl",
+                      "-sS",
+                      "--connect-timeout",
+                      "15",
+                      "--max-time",
+                      "60",
+                      "--retry",
+                      "2",
+                      "--retry-delay",
+                      "2",
+                      "--retry-all-errors",
+                      url,
+                  ],
+                  capture_output=True,
+                  text=True,
               )
               if result.returncode != 0:
                   raise RuntimeError(f"curl exited {result.returncode}: {result.stderr.strip()}")
