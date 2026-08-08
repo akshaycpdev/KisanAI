@@ -3,11 +3,12 @@ name: Market Price Relay
 # Fetches live mandi prices from data.gov.in (Agmarknet) and pushes them
 # to the KisanAI backend's /market/ingest endpoint.
 #
-# Why this exists: Render's own outbound network cannot reach
-# api.data.gov.in (confirmed via /market/debug-fetch - the key and API
-# are fine, requests from Render's IP just time out). GitHub-hosted
-# runners use different IPs and aren't affected, so this workflow does
-# the fetching on their behalf and relays the results in.
+# Why curl instead of Python's urllib/requests/httpx: api.data.gov.in
+# appears to block/throttle at the HTTP-client level (curl consistently
+# gets through - locally, and now confirmed here - while Python's own
+# HTTP libraries get silently dropped, from Render, from GitHub Actions
+# runners, and even from a home connection). curl fetches the data here
+# and Python only handles pushing it to our own backend.
 #
 # Setup required (in this repo's Settings -> Secrets and variables -> Actions):
 #   AGMARKNET_API_KEY  - same value as in Render's environment
@@ -23,7 +24,7 @@ jobs:
   relay:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch from Agmarknet and push to backend
+      - name: Fetch from Agmarknet (curl) and push to backend (python)
         env:
           AGMARKNET_API_KEY: ${{ secrets.AGMARKNET_API_KEY }}
           INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
@@ -32,6 +33,7 @@ jobs:
           python3 - <<'EOF'
           import json
           import os
+          import subprocess
           import urllib.error
           import urllib.parse
           import urllib.request
@@ -45,7 +47,7 @@ jobs:
 
           failures = 0
 
-          for crop in CROPS:
+          def fetch_via_curl(crop):
               params = {
                   "api-key": key,
                   "format": "json",
@@ -53,13 +55,20 @@ jobs:
                   "filters[commodity]": crop,
               }
               url = f"{AGMARKNET_URL}?{urllib.parse.urlencode(params)}"
+              result = subprocess.run(
+                  ["curl", "-s", "--max-time", "20", url],
+                  capture_output=True, text=True,
+              )
+              if result.returncode != 0:
+                  raise RuntimeError(f"curl exited {result.returncode}: {result.stderr.strip()}")
+              data = json.loads(result.stdout)
+              return data.get("records", [])
 
+          for crop in CROPS:
               try:
-                  with urllib.request.urlopen(url, timeout=20) as resp:
-                      data = json.loads(resp.read())
-                  records = data.get("records", [])
+                  records = fetch_via_curl(crop)
               except Exception as e:
-                  print(f"[{crop}] fetch from Agmarknet failed: {type(e).__name__}: {e}")
+                  print(f"[{crop}] curl fetch from Agmarknet failed: {type(e).__name__}: {e}")
                   failures += 1
                   continue
 
