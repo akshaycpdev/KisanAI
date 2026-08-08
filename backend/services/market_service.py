@@ -134,6 +134,21 @@ class MarketService:
         )
 
     @staticmethod
+    def ingest_records(crop: str, records: list[dict]) -> None:
+        """Populate the cache from an external source (the GitHub Actions
+        relay hitting /market/ingest), for use when Render's own network
+        can't reach api.data.gov.in directly. Marked the same as a normal
+        background-refresh result, so get_prices() serves it as live."""
+        MarketService._cache[crop.lower()] = {
+            "records": records,
+            "fetched_at": time.time(),
+        }
+        logger.info(
+            "[market_service] ingested %d record(s) for %r via relay.",
+            len(records), crop,
+        )
+
+    @staticmethod
     def _summarize(crop: str, state: str | None, records: list[dict], live: bool) -> dict:
         filtered = [
             r for r in records
