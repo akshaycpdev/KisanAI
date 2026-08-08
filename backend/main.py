@@ -12,6 +12,7 @@ from api.fertilizer import router as fertilizer_router
 from api.maps_api import router as maps_router
 from api.satellite_api import router as satellite_router
 from database.database import engine, Base, check_db_connection
+from services.market_service import MarketService
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("agriai.main")
@@ -39,6 +40,14 @@ def on_startup():
             "connection. All chat/prediction/market/scheme/fertilizer "
             "data will fail to save until this is fixed."
         )
+
+    # Render's network path to api.data.gov.in has proven to consistently
+    # ReadTimeout on a per-request basis (confirmed via logs + a direct
+    # curl test showing the key/API are fine) - so instead of blocking
+    # every user's market-price request on that unreliable call, refresh
+    # the app's common crops in the background on a schedule and serve
+    # user requests from that cache instantly. See services/market_service.py.
+    MarketService.start_background_refresh()
 
 app.add_middleware(
     CORSMiddleware,

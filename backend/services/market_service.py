@@ -1,6 +1,8 @@
+import asyncio
 import json
 import logging
 import os
+import time
 
 import httpx
 
@@ -12,6 +14,15 @@ logger = logging.getLogger("agriai.market_service")
 # Markets (Mandi)" resource - this is the live Agmarknet feed.
 AGMARKNET_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
 
+# Crops shown as quick-search chips in the app (market_prices_screen.dart) -
+# these are the ones worth keeping warm in the background cache below.
+COMMON_CROPS = ["Rice", "Wheat", "Onion", "Potato", "Tomato", "Maize", "Sugarcane"]
+
+# How often to refresh each cached crop, and how long a cache entry stays
+# usable before we stop trusting it as "live".
+REFRESH_INTERVAL_SECONDS = 15 * 60
+CACHE_MAX_AGE_SECONDS = 2 * 60 * 60
+
 
 class MarketService:
 
@@ -20,6 +31,15 @@ class MarketService:
     # live API is unreachable, rate-limited, or no key is configured - so
     # the endpoint degrades gracefully instead of hard-failing.
     FALLBACK_FILE = os.path.join(BASE_DIR, "data", "market_prices.json")
+
+    # crop.lower() -> {"records": [...], "fetched_at": epoch_seconds}
+    # Populated by the background refresh loop started in main.py's startup
+    # hook (MarketService.start_background_refresh). This is what lets
+    # get_prices() answer instantly for popular crops instead of blocking
+    # the user's request on a live call that has proven unreliable from
+    # Render's network (consistent ReadTimeouts even at 20s+, despite the
+    # key and the API itself being fine - confirmed working via direct curl).
+    _cache: dict[str, dict] = {}
 
     @staticmethod
     def _load_fallback_records() -> list[dict]:
@@ -32,7 +52,9 @@ class MarketService:
             return []
 
     @staticmethod
-    async def _fetch_live_records(crop: str, state: str | None) -> list[dict] | None:
+    async def _fetch_live_records(
+        crop: str, state: str | None, timeout_seconds: float = 20.0
+    ) -> list[dict] | None:
         """Calls the live Agmarknet API. Returns None if it couldn't be reached
         (missing key, network error, bad response) so the caller can fall back."""
         if not settings.AGMARKNET_API_KEY:
@@ -49,13 +71,9 @@ class MarketService:
             params["filters[state]"] = state
 
         try:
-            # Separate connect/read timeouts, with more headroom on the read
-            # side - on a cold-started or CPU-busy instance (e.g. still
-            # loading the torch model), a flat 10s budget can be blown by
-            # scheduling delay alone before the request even reaches
-            # data.gov.in, which then falls back to cached data even though
-            # the key/API are fine (as verified manually with curl).
-            timeout = httpx.Timeout(connect=10.0, read=20.0, write=10.0, pool=10.0)
+            timeout = httpx.Timeout(
+                connect=10.0, read=timeout_seconds, write=10.0, pool=10.0
+            )
             async with httpx.AsyncClient(timeout=timeout) as client:
                 response = await client.get(AGMARKNET_URL, params=params)
                 response.raise_for_status()
@@ -67,12 +85,53 @@ class MarketService:
             # can silently show nothing useful in logs. Always include the
             # exception type so failures are actually diagnosable.
             logger.warning(
-                "[market_service] live Agmarknet fetch failed (%s), "
+                "[market_service] live Agmarknet fetch failed (%s) for %r, "
                 "falling back to cached data: %s",
                 type(e).__name__,
+                crop,
                 e or "<no message>",
             )
             return None
+
+    @staticmethod
+    async def _refresh_one(crop: str) -> None:
+        # Generous timeout here on purpose - this runs in the background
+        # with nobody waiting on it, so it's fine to let a slow upstream
+        # response actually complete instead of giving up at 20s.
+        records = await MarketService._fetch_live_records(crop, None, timeout_seconds=45.0)
+        if records is not None:
+            MarketService._cache[crop.lower()] = {
+                "records": records,
+                "fetched_at": time.time(),
+            }
+            logger.info(
+                "[market_service] background refresh OK for %r (%d records).",
+                crop, len(records),
+            )
+
+    @staticmethod
+    async def _background_refresh_loop() -> None:
+        while True:
+            for crop in COMMON_CROPS:
+                try:
+                    await MarketService._refresh_one(crop)
+                except Exception:
+                    logger.exception(
+                        "[market_service] background refresh crashed for %r", crop
+                    )
+                # Small gap between crops so we're not firing them all at
+                # once - kinder to the upstream API and to this instance.
+                await asyncio.sleep(5)
+            await asyncio.sleep(REFRESH_INTERVAL_SECONDS)
+
+    @staticmethod
+    def start_background_refresh() -> None:
+        """Call once from the FastAPI startup hook (see main.py)."""
+        asyncio.create_task(MarketService._background_refresh_loop())
+        logger.info(
+            "[market_service] background market-price refresh started for: %s",
+            ", ".join(COMMON_CROPS),
+        )
 
     @staticmethod
     def _summarize(crop: str, state: str | None, records: list[dict], live: bool) -> dict:
@@ -114,12 +173,25 @@ class MarketService:
     async def get_prices(crop: str, state: str | None = None) -> dict:
         """Live mandi prices for `crop` (optionally filtered by `state`).
 
-        Tries the live Agmarknet/data.gov.in API first. If that fails for
-        any reason (no key configured, network issue, rate limit, bad
-        response), falls back to the last local snapshot so the app still
-        gets an answer - the response's `live` flag tells the caller which
-        one it got.
+        Order of preference:
+          1. The background-refreshed cache (instant, no user-facing wait) -
+             covers COMMON_CROPS, refreshed every REFRESH_INTERVAL_SECONDS.
+          2. A direct live call, for crops not in that cache (state-filtered
+             queries, or anything outside COMMON_CROPS) - best effort, may
+             time out on a slow upstream connection.
+          3. The last local snapshot, so the app always gets an answer.
+
+        The response's `live` flag tells the caller which of these it got.
         """
+        cache_key = crop.lower()
+        cached = MarketService._cache.get(cache_key)
+        if (
+            cached is not None
+            and state is None  # cache only holds unfiltered-by-state results
+            and (time.time() - cached["fetched_at"]) <= CACHE_MAX_AGE_SECONDS
+        ):
+            return MarketService._summarize(crop, state, cached["records"], live=True)
+
         records = await MarketService._fetch_live_records(crop, state)
 
         # `records` is None only when the live fetch itself failed (no key,
