@@ -4,6 +4,7 @@ import '../../l10n/app_locale.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_top_bar.dart';
+import '../../widgets/guest_gate.dart';
 import '../../scan/plant_scan_screen.dart';
 import '../chat/chat_screen.dart';
 import '../market/market_prices_screen.dart';
@@ -306,13 +307,28 @@ class _QuickActionsGrid extends StatelessWidget {
   Icons.document_scanner_outlined,
   'action_scan_plant',
   AppColors.onPrimary,
-  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlantScanScreen())),
+  () => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => const GuestGate(featureLabelKey: 'action_scan_plant', child: PlantScanScreen()),
+    ),
+  ),
   filled: true,
 ),
       _ActionItem(Icons.smart_toy_outlined, 'action_ai_assistant', AppColors.primary,
-          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen()))),
+          () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const GuestGate(featureLabelKey: 'action_ai_assistant', child: ChatScreen()),
+                ),
+              )),
       _ActionItem(Icons.storefront_outlined, 'action_market_prices', AppColors.tertiary,
-          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MarketPricesScreen()))),
+          () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const GuestGate(featureLabelKey: 'action_market_prices', child: MarketPricesScreen()),
+                ),
+              )),
       _ActionItem(
   Icons.map_outlined,
   'action_nearby_shops',
@@ -323,12 +339,22 @@ class _QuickActionsGrid extends StatelessWidget {
   Icons.account_balance_outlined,
   'action_govt_schemes',
   AppColors.secondary,
-  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgriculturalSchemesScreen())),
+  () => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => const GuestGate(featureLabelKey: 'action_govt_schemes', child: AgriculturalSchemesScreen()),
+    ),
+  ),
 ),
       _ActionItem(Icons.water_drop_outlined, 'action_fertilizer', AppColors.onSurfaceVariant,
           () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FertilizerRecommendationScreen()))),
       _ActionItem(Icons.psychology_outlined, 'action_recommendations', AppColors.primary,
-          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatScreen()))),
+          () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const GuestGate(featureLabelKey: 'action_recommendations', child: ChatScreen()),
+                ),
+              )),
       _ActionItem(
   Icons.satellite_alt_outlined,
   'action_satellite',

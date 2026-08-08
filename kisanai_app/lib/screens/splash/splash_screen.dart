@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../services/api_service.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../auth/login_screen.dart';
+import '../navigation/bottom_nav_screen.dart';
 
 /// Matches Stitch splash_screen_1 / splash_screen_2: gradient background,
 /// pulsing logo card, fading title + subtitle, bouncing loading dots.
@@ -31,12 +33,23 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       duration: const Duration(milliseconds: 900),
     )..forward();
 
-    Future.delayed(const Duration(seconds: 4), () {
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
-      }
+    Future.delayed(const Duration(seconds: 4), () async {
+      if (!mounted) return;
+
+      // Stay signed in across app restarts: if a session was already
+      // saved (from a previous login/register), skip straight to the
+      // app instead of asking the farmer to log in again. Only drop
+      // them at the login screen if there's truly no saved session —
+      // e.g. they never logged in, or they tapped Logout, which clears
+      // it (see AuthService.logout).
+      final currentUser = await AuthService.getCurrentUser();
+      if (!mounted) return;
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => currentUser != null ? const BottomNavScreen() : const LoginScreen(),
+        ),
+      );
     });
 
     // Render's free/lower tiers spin the backend down when idle, and

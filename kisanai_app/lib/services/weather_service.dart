@@ -6,12 +6,20 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../models/weather_model.dart';
 
 class WeatherService {
-  static String get _apiKey => dotenv.env['OPENWEATHER_API_KEY'] ?? '';
+  static String get _apiKey =>
+      dotenv.isInitialized ? (dotenv.env['OPENWEATHER_API_KEY'] ?? '') : '';
 
   static Future<WeatherModel?> getWeather(
     double latitude,
     double longitude,
   ) async {
+    if (!dotenv.isInitialized) {
+      throw Exception(
+        'Weather isn\'t configured yet — missing .env file. Add a .env '
+        'with OPENWEATHER_API_KEY at the project root and restart the app.',
+      );
+    }
+
     if (_apiKey.isEmpty) {
       throw Exception('OPENWEATHER_API_KEY is missing — check your .env file');
     }

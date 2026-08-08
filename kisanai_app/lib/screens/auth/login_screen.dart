@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../navigation/bottom_nav_screen.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -24,6 +25,12 @@ class _LoginScreenState extends State<LoginScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const BottomNavScreen()),
     );
+  }
+
+  Future<void> _continueAsGuest() async {
+    await AuthService.continueAsGuest();
+    if (!mounted) return;
+    _goToApp();
   }
 
   Future<void> _login() async {
@@ -51,6 +58,12 @@ class _LoginScreenState extends State<LoginScreen> {
   void _goToRegister() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const RegisterScreen()),
+    );
+  }
+
+  void _goToForgotPassword() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
     );
   }
 
@@ -128,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Text('Password', style: AppTextStyles.labelLg()),
                         GestureDetector(
-                          onTap: () {},
+                          onTap: _isSubmitting ? null : _goToForgotPassword,
                           child: Text('Forgot?', style: AppTextStyles.labelMd(color: AppColors.primary)),
                         ),
                       ],
@@ -205,36 +218,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    Row(
-                      children: [
-                        Expanded(child: Divider(color: AppColors.outlineVariant)),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('or', style: AppTextStyles.labelMd()),
-                        ),
-                        Expanded(child: Divider(color: AppColors.outlineVariant)),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-
-                    SizedBox(
-                      height: 52,
-                      child: OutlinedButton.icon(
-                        onPressed: _isSubmitting ? null : _goToApp,
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: AppColors.outlineVariant),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        icon: const Icon(Icons.g_mobiledata, size: 26, color: AppColors.onSurface),
-                        label: Text('Continue with Google', style: AppTextStyles.labelLg()),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
                     SizedBox(
                       height: 52,
                       child: TextButton(
-                        onPressed: _isSubmitting ? null : _goToApp,
+                        onPressed: _isSubmitting ? null : _continueAsGuest,
                         child: Text('Continue as Guest', style: AppTextStyles.labelLg(color: AppColors.onSurfaceVariant)),
                       ),
                     ),

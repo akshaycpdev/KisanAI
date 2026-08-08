@@ -6,6 +6,7 @@ import '../chat/chat_screen.dart';
 import '../reports/reports_screen.dart';
 import '../profile/profile_screen.dart';
 import '../../widgets/app_bottom_nav.dart';
+import '../../widgets/guest_gate.dart';
 
 class BottomNavScreen extends StatefulWidget {
   const BottomNavScreen({super.key});
@@ -19,8 +20,8 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
 
   final List<Widget> pages = const [
     HomeDashboardScreen(),
-    MarketPricesScreen(),
-    ChatScreen(),
+    GuestGate(featureLabelKey: 'action_market_prices', child: MarketPricesScreen()),
+    GuestGate(featureLabelKey: 'action_ai_assistant', child: ChatScreen()),
     ReportsScreen(),
     ProfileScreen(),
   ];

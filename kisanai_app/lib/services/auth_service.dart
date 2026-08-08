@@ -20,6 +20,7 @@ class AuthException implements Exception {
 
 class AuthService {
   static const String _userKey = "current_user";
+  static const String _guestKey = "guest_session";
 
   /// Registers a new farmer account. The backend hashes the password
   /// (bcrypt) before storing it — the plaintext password is only ever
@@ -78,9 +79,71 @@ class AuthService {
     throw AuthException(_extractError(response.body, "Invalid email or password."));
   }
 
+  /// Requests a 6-digit reset code be emailed to [email]. The backend
+  /// always returns the same generic confirmation, whether or not that
+  /// email is actually registered, so this never reveals which emails
+  /// have accounts.
+  static Future<String> forgotPassword({required String email}) async {
+    final response = await guardedHttp(
+      () => http.post(
+        Uri.parse(ApiConfig.authForgotPasswordEndpoint),
+        headers: const {"Content-Type": "application/json"},
+        body: jsonEncode({"email": email.trim()}),
+      ),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data["message"] as String? ?? "If an account exists for that email, a reset code has been sent.";
+    }
+
+    throw AuthException(_extractError(response.body, "Couldn't send the reset code. Please try again."));
+  }
+
+  /// Redeems the emailed [code] to set a new password for [email].
+  static Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    final response = await guardedHttp(
+      () => http.post(
+        Uri.parse(ApiConfig.authResetPasswordEndpoint),
+        headers: const {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "email": email.trim(),
+          "code": code.trim(),
+          "new_password": newPassword,
+        }),
+      ),
+    );
+
+    if (response.statusCode == 200) return;
+
+    throw AuthException(_extractError(response.body, "That code is invalid or has expired."));
+  }
+
   static Future<void> _saveSession(UserModel user) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, jsonEncode(user.toJson()));
+    // A real login/register always supersedes a guest session.
+    await prefs.remove(_guestKey);
+  }
+
+  /// Lets someone browse the app without an account. Guests never get a
+  /// [UserModel] session — [getCurrentUser] stays null for them — so
+  /// screens that need to tell "logged in" apart from "guest" should
+  /// check [isGuest] instead.
+  static Future<void> continueAsGuest() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_guestKey, true);
+  }
+
+  /// True if the current session is a guest browsing session (as opposed
+  /// to a signed-in farmer, or nobody at all — e.g. right after logout).
+  static Future<bool> isGuest() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_guestKey) ?? false;
   }
 
   /// The currently signed-in farmer, if any (persisted across app restarts).
@@ -94,6 +157,7 @@ class AuthService {
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userKey);
+    await prefs.remove(_guestKey);
   }
 
   static String _extractError(String body, String fallback) {

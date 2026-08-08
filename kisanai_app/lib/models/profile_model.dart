@@ -3,12 +3,14 @@ class ProfileModel {
   final String phone;
   final String location;
   final String crop;
+  final String farmSize;
 
   ProfileModel({
     required this.name,
     required this.phone,
     required this.location,
     required this.crop,
+    this.farmSize = "",
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
@@ -30,6 +32,7 @@ class ProfileModel {
       phone: json["phone"] ?? "",
       location: location,
       crop: json["crop"] ?? "",
+      farmSize: json["farmSize"] ?? "",
     );
   }
 
@@ -39,6 +42,7 @@ class ProfileModel {
       "phone": phone,
       "location": location,
       "crop": crop,
+      "farmSize": farmSize,
     };
   }
 }
