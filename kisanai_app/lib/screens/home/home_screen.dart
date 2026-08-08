@@ -114,11 +114,14 @@ class _HomeScreenState extends State<HomeScreen> {
         confidence: (response["confidence"] as num).toDouble(),
       );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-        ),
-      );
+      final msg = e is Exception
+          ? e.toString().replaceFirst('Exception: ', '')
+          : 'Something went wrong. Please try again.';
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(msg)),
+        );
+      }
     }
 
     setState(() {
