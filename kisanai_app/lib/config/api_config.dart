@@ -49,4 +49,9 @@ class ApiConfig {
   // Satellite field monitoring (Agromonitoring, proxied through the backend)
   static const String satellitePolygonsEndpoint = "$baseUrl/satellite/polygons";
   static const String satelliteImageryEndpoint = "$baseUrl/satellite/imagery";
+
+  // Auth (register / login). Backend hashes the password and stores
+  // name/email/phone — see backend/api/auth.py.
+  static const String authRegisterEndpoint = "$baseUrl/auth/register";
+  static const String authLoginEndpoint = "$baseUrl/auth/login";
 }

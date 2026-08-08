@@ -264,7 +264,7 @@ class _TodayPriceRow extends StatelessWidget {
               Icon(Icons.today_rounded, color: AppColors.onPrimary.withValues(alpha: 0.9), size: 13),
               const SizedBox(width: 4),
               Text(
-                "Avg Modal · Today",
+                "Today's Price",
                 style: AppTextStyles.labelMd(color: AppColors.onPrimary.withValues(alpha: 0.9))
                     .copyWith(fontSize: 11),
               ),
@@ -410,34 +410,12 @@ class _MarketRecordTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Modal price — most-traded price at this mandi (not avg of min+max)
-              Text(
-                '₹${record.modalPrice.toStringAsFixed(0)}',
-                style: AppTextStyles.titleLg().copyWith(fontWeight: FontWeight.w700),
-              ),
-              // "Modal Price" badge
-              Container(
-                margin: const EdgeInsets.only(top: 2, bottom: 3),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.secondaryContainer,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  "Modal Price",
-                  style: AppTextStyles.labelMd(color: AppColors.onSecondaryContainer)
-                      .copyWith(fontSize: 9, fontWeight: FontWeight.w600),
-                ),
-              ),
-              // Min–max traded range at this mandi
-              Text(
-                '₹${record.minPrice.toStringAsFixed(0)}–₹${record.maxPrice.toStringAsFixed(0)}',
-                style: AppTextStyles.labelMd().copyWith(fontSize: 11),
-              ),
+              Text('₹${record.modalPrice.toStringAsFixed(0)}', style: AppTextStyles.titleLg()),
+              Text('₹${record.minPrice.toStringAsFixed(0)}–₹${record.maxPrice.toStringAsFixed(0)}',
+                  style: AppTextStyles.labelMd()),
             ],
           ),
         ],
