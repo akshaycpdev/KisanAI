@@ -5,6 +5,13 @@ import torch
 import torch.nn.functional as F
 from PIL import Image
 
+# Cap torch's internal (BLAS/intra-op) thread pool. On a small,
+# memory-constrained instance like Render's lower tiers, torch defaults to
+# spawning one thread per visible CPU core, each with its own stack and
+# buffers - overhead that isn't worth it for a model this size serving one
+# request at a time.
+torch.set_num_threads(1)
+
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))

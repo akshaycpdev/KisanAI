@@ -1,3 +1,4 @@
+import logging
 import sys
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from knowledge import DiseaseKnowledge
 from utils.image_utils import validate_upload, bytes_to_image
 from database.crud import save_prediction
 
+logger = logging.getLogger("agriai.routes")
 
 router = APIRouter()
 
@@ -72,7 +74,12 @@ async def predict(file: UploadFile = File(...)):
             inference_ms=result["inference_ms"],
             filename=file.filename,
         )
-    except Exception as db_error:
-        print(f"[prediction_history] failed to save: {db_error}")
+    except Exception:
+        logger.exception(
+            "[prediction_history] failed to save prediction "
+            "(filename=%r, content_type=%r)",
+            file.filename,
+            file.content_type,
+        )
 
     return PredictionResponse(**result)
