@@ -14,6 +14,12 @@ charset-normalizer==3.4.9
 click==8.1.8
 colorama==0.4.6
 cryptography==49.0.0
+# Auth (register/login). bcrypt pinned to avoid a noisy but harmless
+# "module 'bcrypt' has no attribute '__about__'" warning some newer
+# bcrypt releases throw under older passlib versions.
+bcrypt==4.0.1
+passlib[bcrypt]==1.7.4
+email-validator==2.2.0
 exceptiongroup==1.3.1
 fastapi==0.128.8
 filelock==3.19.1
