@@ -150,6 +150,8 @@ class MarketService:
 
     @staticmethod
     def _summarize(crop: str, state: str | None, records: list[dict], live: bool) -> dict:
+        from datetime import datetime
+
         filtered = [
             r for r in records
             if crop.lower() in r.get("commodity", "").lower()
@@ -164,22 +166,62 @@ class MarketService:
         if not filtered:
             return {"message": "No market data found.", "live": live}
 
-        prices = []
-        for r in filtered:
-            try:
-                prices.append(float(r.get("modal_price", 0)))
-            except (TypeError, ValueError):
-                continue
+        # Parse arrival dates to find today's records and this month's records
+        today = datetime.utcnow()
+        today_str = today.strftime("%d/%m/%Y")
+        current_month = today.month
+        current_year = today.year
 
-        if not prices:
+        today_records = []
+        month_records = []
+        for r in filtered:
+            arrival = r.get("arrival_date", "")
+            try:
+                d = datetime.strptime(arrival, "%d/%m/%Y")
+                if d.month == current_month and d.year == current_year:
+                    month_records.append(r)
+                if arrival == today_str:
+                    today_records.append(r)
+            except (ValueError, TypeError):
+                pass
+
+        # If no today/month records found (e.g. fallback snapshot), treat all as current
+        if not today_records:
+            today_records = filtered
+        if not month_records:
+            month_records = filtered
+
+        def extract_prices(recs: list[dict]) -> list[float]:
+            out = []
+            for r in recs:
+                try:
+                    out.append(float(r.get("modal_price", 0)))
+                except (TypeError, ValueError):
+                    pass
+            return out
+
+        all_prices = extract_prices(filtered)
+        today_prices = extract_prices(today_records)
+        month_prices = extract_prices(month_records)
+
+        if not all_prices:
             return {"message": "No valid price data found.", "live": live}
 
         return {
             "commodity": crop,
             "state": state,
-            "average_price": round(sum(prices) / len(prices), 2),
-            "highest_price": max(prices),
-            "lowest_price": min(prices),
+            "average_price": round(sum(all_prices) / len(all_prices), 2),
+            "highest_price": max(all_prices),
+            "lowest_price": min(all_prices),
+            # Today's average modal price across all markets
+            "today_price": round(sum(today_prices) / len(today_prices), 2) if today_prices else None,
+            # Monthly range (lowest min_price and highest max_price in this month)
+            "monthly_lowest": min(
+                float(r.get("min_price", r.get("modal_price", 0))) for r in month_records
+            ) if month_records else None,
+            "monthly_highest": max(
+                float(r.get("max_price", r.get("modal_price", 0))) for r in month_records
+            ) if month_records else None,
             "markets": filtered[:10],
             "live": live,
         }

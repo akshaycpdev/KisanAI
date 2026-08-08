@@ -15,7 +15,7 @@ class ApiConfig {
   ApiConfig._();
 
   /// Change this one line to switch targets.
-  static const String baseUrl = "http://10.0.2.2:8000";
+  static const String baseUrl = "https://kisanai-adno.onrender.com";
 
   // Prediction / plant scan
   static const String predictEndpoint = "$baseUrl/predict";
@@ -37,9 +37,13 @@ class ApiConfig {
   static const String schemesEndpoint = "$baseUrl/schemes";
   static const String schemesRecommendEndpoint = "$baseUrl/schemes/recommend";
 
-  // Maps (Google geocoding / nearby-shops, proxied through the backend
-  // so the Google Maps API key never ships inside the app)
+  // Geocoding (address -> lat/lng via Nominatim, proxied through the backend)
   static const String mapsGeocodeEndpoint = "$baseUrl/maps/geocode";
+
+  // Nearby shops (OpenStreetMap data via Overpass, cached server-side —
+  // see backend/services/maps_service.py). Routed through the backend
+  // instead of calling Overpass directly from the device, so requests
+  // are fast and not subject to Overpass's free-tier rate limits.
   static const String mapsNearbyShopsEndpoint = "$baseUrl/maps/nearby-shops";
 
   // Satellite field monitoring (Agromonitoring, proxied through the backend)
