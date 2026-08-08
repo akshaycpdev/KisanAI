@@ -23,3 +23,11 @@ class User(Base):
     phone = Column(String, nullable=False)
     password_hash = Column(String, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    # --- Forgot-password flow ---
+    # A 6-digit OTP-style code, hashed the same way as the password (never
+    # stored or emailed in plaintext-at-rest) plus its expiry. Both are
+    # cleared out again once the code is used or superseded by a newer
+    # request, so a stale code never lingers as a live credential.
+    reset_code_hash = Column(String, nullable=True)
+    reset_code_expires_at = Column(DateTime(timezone=True), nullable=True)
