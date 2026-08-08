@@ -194,7 +194,18 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.trTerm(result.commodity), style: AppTextStyles.titleLg(color: AppColors.onPrimary).copyWith(fontWeight: FontWeight.bold)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  context.trTerm(result.commodity),
+                  style: AppTextStyles.titleLg(color: AppColors.onPrimary).copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+              _LiveBadge(live: result.live),
+            ],
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -203,6 +214,32 @@ class _SummaryCard extends StatelessWidget {
               Expanded(child: _StatColumn(label: context.tr('market_lowest'), value: result.lowestPrice)),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LiveBadge extends StatelessWidget {
+  final bool live;
+  const _LiveBadge({required this.live});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = live ? Colors.greenAccent.shade400 : Colors.amber.shade300;
+    final label = live ? context.tr('market_live') : context.tr('market_cached');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 5),
+          Text(label, style: AppTextStyles.labelMd(color: AppColors.onPrimary).copyWith(fontSize: 11)),
         ],
       ),
     );
