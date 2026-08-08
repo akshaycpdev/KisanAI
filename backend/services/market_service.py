@@ -49,13 +49,29 @@ class MarketService:
             params["filters[state]"] = state
 
         try:
-            async with httpx.AsyncClient(timeout=10) as client:
+            # Separate connect/read timeouts, with more headroom on the read
+            # side - on a cold-started or CPU-busy instance (e.g. still
+            # loading the torch model), a flat 10s budget can be blown by
+            # scheduling delay alone before the request even reaches
+            # data.gov.in, which then falls back to cached data even though
+            # the key/API are fine (as verified manually with curl).
+            timeout = httpx.Timeout(connect=10.0, read=20.0, write=10.0, pool=10.0)
+            async with httpx.AsyncClient(timeout=timeout) as client:
                 response = await client.get(AGMARKNET_URL, params=params)
                 response.raise_for_status()
                 data = response.json()
             return data.get("records", [])
         except (httpx.HTTPError, ValueError) as e:
-            logger.warning(f"[market_service] live Agmarknet fetch failed, falling back to cached data: {e}")
+            # httpx's own timeout exceptions (ConnectTimeout, ReadTimeout,
+            # etc.) commonly stringify to an EMPTY string - str(e) alone
+            # can silently show nothing useful in logs. Always include the
+            # exception type so failures are actually diagnosable.
+            logger.warning(
+                "[market_service] live Agmarknet fetch failed (%s), "
+                "falling back to cached data: %s",
+                type(e).__name__,
+                e or "<no message>",
+            )
             return None
 
     @staticmethod
