@@ -32,7 +32,13 @@ class BackendOfflineException implements Exception {
 /// being handled by each service's own status-code check.
 Future<http.Response> guardedHttp(
   Future<http.Response> Function() request, {
-  Duration timeout = const Duration(seconds: 10),
+  // Render's free/lower instance tiers spin the service down when idle and
+  // can take 20-50+ seconds to cold-start again (loading Python, torch,
+  // torchvision, and the model). A short timeout here fails every request
+  // that happens to arrive during that wake-up window even though the
+  // backend is perfectly healthy once warm - see SplashScreen's warm-up
+  // ping, which tries to absorb this cost before the user needs anything.
+  Duration timeout = const Duration(seconds: 45),
 }) async {
   try {
     return await request().timeout(timeout);
@@ -49,7 +55,7 @@ Future<http.Response> guardedHttp(
 /// `http.MultipartRequest.send()`), which return a [http.StreamedResponse].
 Future<http.StreamedResponse> guardedHttpStream(
   Future<http.StreamedResponse> Function() request, {
-  Duration timeout = const Duration(seconds: 20),
+  Duration timeout = const Duration(seconds: 60),
 }) async {
   try {
     return await request().timeout(timeout);

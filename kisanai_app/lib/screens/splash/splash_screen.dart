@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../services/api_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../auth/login_screen.dart';
@@ -37,6 +38,16 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
         );
       }
     });
+
+    // Render's free/lower tiers spin the backend down when idle, and
+    // waking it back up can take 20-50+ seconds. Ping it now, in the
+    // background, so that wake-up happens during the splash/login flow
+    // instead of the first time the user actually needs data (e.g. the
+    // Market screen, which used to time out at a hard 10s and looked
+    // like the server was simply down). Deliberately not awaited - it
+    // must never block navigation, and ApiService.checkHealth() already
+    // swallows its own errors.
+    ApiService.checkHealth();
   }
 
   @override
