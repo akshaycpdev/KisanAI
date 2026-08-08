@@ -37,6 +37,12 @@ class Settings:
     # --- Market prices (Agmarknet / data.gov.in) ---
     AGMARKNET_API_KEY: str = os.getenv("AGMARKNET_API_KEY", "")
 
+    # Shared secret for the GitHub Actions relay that pushes live market
+    # data to /market/ingest, since Render's own network can't reach
+    # api.data.gov.in directly (confirmed via /market/debug-fetch: it
+    # times out from Render's IP even with a working key/API).
+    INGEST_SECRET: str = os.getenv("INGEST_SECRET", "")
+
     # --- Database ---
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL", "postgresql://agriai:agriai@localhost:5432/agriai"
@@ -68,3 +74,7 @@ if not settings.AGRO_API_KEY:
 
 if not settings.AGMARKNET_API_KEY:
     print("[config] Warning: AGMARKNET_API_KEY is not set. Market prices will fall back to cached data only.")
+
+if not settings.INGEST_SECRET:
+    print("[config] Warning: INGEST_SECRET is not set. /market/ingest is disabled, so the "
+          "GitHub Actions market-price relay has nothing to authenticate against.")
