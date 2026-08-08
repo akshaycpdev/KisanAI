@@ -264,7 +264,7 @@ class _TodayPriceRow extends StatelessWidget {
               Icon(Icons.today_rounded, color: AppColors.onPrimary.withValues(alpha: 0.9), size: 13),
               const SizedBox(width: 4),
               Text(
-                "Today's Price",
+                "Avg Modal · Today",
                 style: AppTextStyles.labelMd(color: AppColors.onPrimary.withValues(alpha: 0.9))
                     .copyWith(fontSize: 11),
               ),
@@ -414,12 +414,12 @@ class _MarketRecordTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Today's modal price — the official mandi rate for the day
+              // Modal price — most-traded price at this mandi (not avg of min+max)
               Text(
                 '₹${record.modalPrice.toStringAsFixed(0)}',
                 style: AppTextStyles.titleLg().copyWith(fontWeight: FontWeight.w700),
               ),
-              // "Today's Price" label
+              // "Modal Price" badge
               Container(
                 margin: const EdgeInsets.only(top: 2, bottom: 3),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -428,12 +428,12 @@ class _MarketRecordTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  "Today's Price",
+                  "Modal Price",
                   style: AppTextStyles.labelMd(color: AppColors.onSecondaryContainer)
                       .copyWith(fontSize: 9, fontWeight: FontWeight.w600),
                 ),
               ),
-              // Min–max range
+              // Min–max traded range at this mandi
               Text(
                 '₹${record.minPrice.toStringAsFixed(0)}–₹${record.maxPrice.toStringAsFixed(0)}',
                 style: AppTextStyles.labelMd().copyWith(fontSize: 11),
