@@ -15,6 +15,7 @@ from inference import Predictor
 from schemas import PredictionResponse
 from knowledge import DiseaseKnowledge
 from utils.image_utils import validate_upload, bytes_to_image
+from utils.leaf_check import looks_like_plant
 from database.crud import save_prediction
 
 logger = logging.getLogger("agriai.routes")
@@ -23,6 +24,12 @@ router = APIRouter()
 
 predictor = Predictor()
 knowledge = DiseaseKnowledge()
+
+# Below this, the model itself isn't confident enough for the result to be
+# worth trusting - the classifier still has to pick *something* out of its
+# 38 known classes even for a bad/ambiguous photo, so a low top score is
+# the clearest remaining signal something's off.
+MIN_PREDICTION_CONFIDENCE = 40.0
 
 
 @router.get("/health")
@@ -47,12 +54,32 @@ async def predict(file: UploadFile = File(...)):
     # Open image safely
     image = bytes_to_image(contents).convert("RGB")
 
+    # The classifier below has no "not a leaf" class - it will confidently
+    # force ANY image into one of its 38 known crop/disease buckets. Catch
+    # obviously non-plant photos before wasting inference on them / showing
+    # the user a bogus diagnosis.
+    if not looks_like_plant(image):
+        raise HTTPException(
+            status_code=422,
+            detail="This doesn't look like a plant leaf. Please retake the "
+                   "photo with a single leaf filling most of the frame, "
+                   "under good lighting.",
+        )
+
     # Measure inference time
     start = time.perf_counter()
 
     result = predictor.predict(image)
 
     elapsed = (time.perf_counter() - start) * 1000
+
+    if result["confidence"] < MIN_PREDICTION_CONFIDENCE:
+        raise HTTPException(
+            status_code=422,
+            detail="Could not confidently identify a crop or disease from "
+                   "this photo. Please retake it with better lighting, "
+                   "focus, and a single leaf filling most of the frame.",
+        )
 
     # Get disease information
     info = knowledge.get(
