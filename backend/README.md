@@ -1,59 +1,85 @@
-# KISANAI auth module (register / login)
+# KISANAI auth module v2 — Postgres/SQLAlchemy version
 
-Your uploaded `backend__1_.zip` only contained the `api/` and `services/`
-folders — it was missing `main.py`, `database/`, `models/`, and
-`requirements.txt` (the existing code even imports `from database.crud
-import ...`, confirming those live elsewhere in your real project). So
-this couldn't be wired directly into your live backend — instead it's a
-drop-in module built to match the patterns already visible in your code
-(FastAPI `APIRouter`s in `api/`, a `database` package for persistence).
+This replaces the earlier SQLite-based auth module. Your real backend
+uses PostgreSQL via SQLAlchemy (`database/database.py` exporting
+`engine`, `Base`, `check_db_connection`), so this version stores users
+in the same Postgres database as everything else — not a local SQLite
+file, which would have been wiped on every Render redeploy/restart.
 
 ## Files
-- `database/auth_db.py` — SQLite table `users(id, name, email, phone, password_hash, created_at)`
-- `models/user_schema.py` — Pydantic request/response models
-- `api/auth.py` — `POST /auth/register`, `POST /auth/login`
+- `database/user_model.py` — SQLAlchemy `User` model (table: `users`)
+- `models/user_schema.py` — Pydantic request/response schemas (unchanged from before)
+- `api/auth.py` — `POST /auth/register`, `POST /auth/login`, using a per-request DB session
+- `main.py` — your existing main.py with exactly two lines added:
+  ```python
+  from api.auth import router as auth_router
+  ...
+  app.include_router(auth_router)
+  ```
+  Diff against what you pasted: only those two lines changed, nothing else touched.
 
-## How to install into your real backend
+## ⚠️ One assumption to verify
+`api/auth.py` imports `SessionLocal` from `database.database`:
+```python
+from database.database import SessionLocal
+```
+This assumes your `database/database.py` has the standard
+`SessionLocal = sessionmaker(bind=engine)` alongside `engine`/`Base`/
+`check_db_connection`. If it's exported under a different name, or you
+use `Depends` on a differently-named session dependency elsewhere in
+`database.crud`, send me `database/database.py` and I'll fix the one
+import line.
 
-1. Copy `database/auth_db.py`, `models/user_schema.py`, and `api/auth.py`
-   into the matching folders of your actual backend project (the one that
-   also has `database/crud.py`, `models/scheme_request.py`, `main.py`, etc).
-   - If you already have a `database/db.py` with a shared `get_connection()`,
-     merge the `CREATE TABLE users (...)` statement from `auth_db.py`'s
-     `init_auth_db()` into your existing init function instead of keeping
-     a second connection helper.
-2. Install the two extra dependencies:
+## Install steps
+
+1. Copy these files into your real backend project, matching the folder
+   structure:
+   - `database/user_model.py`
+   - `models/user_schema.py`
+   - `api/auth.py`
+   - replace `main.py` with the updated one above (or just add the two
+     lines shown into your existing `main.py`)
+
+2. Install dependencies:
    ```
    pip install "passlib[bcrypt]" email-validator
    ```
-   (add them to `requirements.txt` too)
-3. In `main.py`, register the router next to your other routers:
-   ```python
-   from api import auth
-   app.include_router(auth.router)
-   ```
-4. Restart the backend. Test with:
-   ```
-   curl -X POST http://127.0.0.1:8000/auth/register \
-     -H "Content-Type: application/json" \
-     -d '{"name":"Ravi Kumar","email":"ravi@example.com","phone":"9876543210","password":"secret123"}'
+   Add both to `requirements.txt` too — Render builds from that file, so
+   without this the deploy will fail on `ImportError` and Render will
+   silently keep serving your last working (pre-auth) build.
 
-   curl -X POST http://127.0.0.1:8000/auth/login \
-     -H "Content-Type: application/json" \
-     -d '{"email":"ravi@example.com","password":"secret123"}'
+3. Commit and push to whatever branch Render auto-deploys from:
+   ```
+   git add .
+   git commit -m "Add farmer auth (register/login)"
+   git push
    ```
 
-## Security notes
-- Passwords are hashed with **bcrypt** (via `passlib`) before hitting the
-  database — the plaintext password is never stored or logged.
-- Emails are stored lower-cased and are unique, so duplicate signups are
-  rejected with a 400.
-- Login returns the same "Invalid email or password" error whether the
-  email doesn't exist or the password is wrong, so the endpoint can't be
-  used to enumerate registered emails.
-- This module returns the user's row on success but does **not** issue a
-  session token/JWT — the Flutter app currently just remembers "logged
-  in" locally (see `lib/services/auth_service.dart`). If you need the
-  backend to authenticate later requests, add a token (e.g. `python-jose`
-  JWT) issued at login and required on protected routes — happy to add
-  that if you want it.
+4. Watch the deploy in the Render dashboard → **Logs** tab. Confirm it
+   says the build/deploy succeeded, not failed.
+
+5. Once deployed, verify at:
+   ```
+   https://kisanai-adno.onrender.com/docs
+   ```
+   `/auth/register` and `/auth/login` should now be listed. Try
+   `POST /auth/register` directly from that Swagger page first — if it
+   works there, the Flutter register screen will work as-is with no
+   further changes needed.
+
+## Why this table appears automatically
+`Base.metadata.create_all(bind=engine)` already runs on every startup in
+your `main.py`. Because `api/auth.py` imports `database.user_model`
+(which defines `User(Base)`), and `main.py` imports `api.auth`, the
+`users` table is registered on `Base` before `create_all` runs — so no
+manual migration step is needed on a fresh deploy.
+
+## Security notes (unchanged)
+- Passwords are hashed with bcrypt before ever touching the database.
+- Duplicate emails are rejected (400).
+- Login returns the same generic error for "no such user" and "wrong
+  password" so the endpoint can't be used to enumerate registered
+  emails.
+- No session token/JWT is issued yet — the Flutter app just remembers
+  "logged in" locally after a successful call. Say the word if you want
+  token-based auth added for protecting other routes later.

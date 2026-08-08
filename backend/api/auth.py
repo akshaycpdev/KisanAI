@@ -1,5 +1,9 @@
 """
-Register / login endpoints for KISANAI farmers.
+Register / login endpoints for KISANAI farmers, backed by the same
+PostgreSQL database as the rest of the app (via SQLAlchemy's Session,
+not a separate SQLite file — Render's filesystem is ephemeral, so a
+local SQLite file would lose every registered farmer on the next
+deploy/restart).
 
 POST /auth/register  { name, email, phone, password } -> user (no password back)
 POST /auth/login      { email, password }              -> user (no password back)
@@ -8,80 +12,69 @@ Passwords are hashed with bcrypt (via passlib) before they ever touch the
 database — only the hash is stored, never the plaintext password. Email is
 stored lower-cased so lookups on login are case-insensitive.
 
-Wire this into your app the same way the other routers are wired in
-main.py, e.g.:
+Wire this into main.py the same way the other routers are wired:
 
-    from api import auth
-    app.include_router(auth.router)
+    from api.auth import router as auth_router
+    app.include_router(auth_router)
 
 Requires: pip install passlib[bcrypt] email-validator
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from passlib.context import CryptContext
+from sqlalchemy.orm import Session
 
-from database.auth_db import get_connection, init_auth_db
+from database.database import SessionLocal
+from database.user_model import User
 from models.user_schema import UserLogin, UserOut, UserRegister
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# Make sure the users table exists as soon as this module is imported,
-# same idea as SchemeService reading its json file lazily — no separate
-# migration step needed for a fresh clone of the project.
-init_auth_db()
+
+def get_db():
+    """Per-request DB session, closed automatically when the request ends."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 @router.post("/register", response_model=UserOut, status_code=201)
-def register(user: UserRegister):
-    conn = get_connection()
-    try:
-        email = user.email.lower().strip()
+def register(user: UserRegister, db: Session = Depends(get_db)):
+    email = user.email.lower().strip()
 
-        existing = conn.execute(
-            "SELECT id FROM users WHERE email = ?", (email,)
-        ).fetchone()
-        if existing is not None:
-            raise HTTPException(
-                status_code=400,
-                detail="An account with this email already exists.",
-            )
-
-        password_hash = pwd_context.hash(user.password)
-
-        cursor = conn.execute(
-            "INSERT INTO users (name, email, phone, password_hash) "
-            "VALUES (?, ?, ?, ?)",
-            (user.name.strip(), email, user.phone.strip(), password_hash),
+    existing = db.query(User).filter(User.email == email).first()
+    if existing is not None:
+        raise HTTPException(
+            status_code=400,
+            detail="An account with this email already exists.",
         )
-        conn.commit()
 
-        return UserOut(
-            id=cursor.lastrowid,
-            name=user.name.strip(),
-            email=email,
-            phone=user.phone.strip(),
-        )
-    finally:
-        conn.close()
+    new_user = User(
+        name=user.name.strip(),
+        email=email,
+        phone=user.phone.strip(),
+        password_hash=pwd_context.hash(user.password),
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return UserOut(id=new_user.id, name=new_user.name, email=new_user.email, phone=new_user.phone)
 
 
 @router.post("/login", response_model=UserOut)
-def login(credentials: UserLogin):
-    conn = get_connection()
-    try:
-        row = conn.execute(
-            "SELECT id, name, email, phone, password_hash FROM users WHERE email = ?",
-            (credentials.email.lower().strip(),),
-        ).fetchone()
+def login(credentials: UserLogin, db: Session = Depends(get_db)):
+    email = credentials.email.lower().strip()
+    user = db.query(User).filter(User.email == email).first()
 
-        if row is None or not pwd_context.verify(credentials.password, row["password_hash"]):
-            # Deliberately the same error for "no such user" and "wrong
-            # password" so a caller can't use this endpoint to discover
-            # which emails are registered.
-            raise HTTPException(status_code=401, detail="Invalid email or password.")
+    if user is None or not pwd_context.verify(credentials.password, user.password_hash):
+        # Deliberately the same error for "no such user" and "wrong
+        # password" so a caller can't use this endpoint to discover
+        # which emails are registered.
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
 
-        return UserOut(id=row["id"], name=row["name"], email=row["email"], phone=row["phone"])
-    finally:
-        conn.close()
+    return UserOut(id=user.id, name=user.name, email=user.email, phone=user.phone)

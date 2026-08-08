@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from routes import router as predict_router
+from api.auth import router as auth_router
 from api.chatbot import router as chatbot_router
 from api.severity_api import router as severity_router
 from api.schemes import router as scheme_router
@@ -59,6 +60,7 @@ app.add_middleware(
 
 # Register all routers
 app.include_router(predict_router)
+app.include_router(auth_router)
 app.include_router(chatbot_router)
 app.include_router(severity_router)
 app.include_router(scheme_router)
