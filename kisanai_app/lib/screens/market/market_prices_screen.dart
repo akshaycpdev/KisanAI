@@ -194,6 +194,7 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header row: commodity name + live badge
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -207,6 +208,16 @@ class _SummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+
+          // Today's price — full-width highlight row
+          if (result.todayPrice != null) ...[
+            _TodayPriceRow(price: result.todayPrice!),
+            const SizedBox(height: 12),
+            Divider(color: AppColors.onPrimary.withValues(alpha: 0.25), height: 1),
+            const SizedBox(height: 12),
+          ],
+
+          // Overall stats: average / highest / lowest
           Row(
             children: [
               Expanded(child: _StatColumn(label: context.tr('market_average'), value: result.averagePrice)),
@@ -214,8 +225,110 @@ class _SummaryCard extends StatelessWidget {
               Expanded(child: _StatColumn(label: context.tr('market_lowest'), value: result.lowestPrice)),
             ],
           ),
+
+          // Monthly range row
+          if (result.monthlyLowest != null && result.monthlyHighest != null) ...[
+            const SizedBox(height: 12),
+            Divider(color: AppColors.onPrimary.withValues(alpha: 0.25), height: 1),
+            const SizedBox(height: 10),
+            _MonthlyRangeRow(
+              monthlyLowest: result.monthlyLowest!,
+              monthlyHighest: result.monthlyHighest!,
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+/// Prominent row showing today's average market price.
+class _TodayPriceRow extends StatelessWidget {
+  final double price;
+  const _TodayPriceRow({required this.price});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.today_rounded, color: AppColors.onPrimary.withValues(alpha: 0.9), size: 13),
+              const SizedBox(width: 4),
+              Text(
+                "Today's Price",
+                style: AppTextStyles.labelMd(color: AppColors.onPrimary.withValues(alpha: 0.9))
+                    .copyWith(fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          '₹${price.toStringAsFixed(0)}',
+          style: AppTextStyles.titleLg(color: AppColors.onPrimary).copyWith(
+            fontWeight: FontWeight.w800,
+            fontSize: 26,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          '/qtl',
+          style: AppTextStyles.labelMd(color: AppColors.onPrimary.withValues(alpha: 0.75))
+              .copyWith(fontSize: 11),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shows the monthly lowest and highest price range.
+class _MonthlyRangeRow extends StatelessWidget {
+  final double monthlyLowest;
+  final double monthlyHighest;
+  const _MonthlyRangeRow({required this.monthlyLowest, required this.monthlyHighest});
+
+  @override
+  Widget build(BuildContext context) {
+    final labelStyle = AppTextStyles.labelMd(color: AppColors.onPrimary.withValues(alpha: 0.8))
+        .copyWith(fontSize: 11);
+    final valueStyle = AppTextStyles.labelLg(color: AppColors.onPrimary).copyWith(fontWeight: FontWeight.w700);
+
+    return Row(
+      children: [
+        Icon(Icons.calendar_month_rounded, color: AppColors.onPrimary.withValues(alpha: 0.75), size: 14),
+        const SizedBox(width: 6),
+        Text('This month', style: labelStyle),
+        const Spacer(),
+        // Lowest this month
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text('₹${monthlyLowest.toStringAsFixed(0)}', style: valueStyle),
+            Text('Month Low', style: labelStyle),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text('—', style: AppTextStyles.labelMd(color: AppColors.onPrimary.withValues(alpha: 0.5))),
+        ),
+        // Highest this month
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text('₹${monthlyHighest.toStringAsFixed(0)}', style: valueStyle),
+            Text('Month High', style: labelStyle),
+          ],
+        ),
+      ],
     );
   }
 }

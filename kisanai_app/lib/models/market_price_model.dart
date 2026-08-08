@@ -49,6 +49,16 @@ class MarketPriceResult {
   final double? averagePrice;
   final double? highestPrice;
   final double? lowestPrice;
+
+  /// Today's average modal price across all markets for this commodity.
+  final double? todayPrice;
+
+  /// Lowest min_price seen across all markets this calendar month.
+  final double? monthlyLowest;
+
+  /// Highest max_price seen across all markets this calendar month.
+  final double? monthlyHighest;
+
   final List<MarketRecord> markets;
 
   /// Set when the backend found no matching records.
@@ -65,6 +75,9 @@ class MarketPriceResult {
     this.averagePrice,
     this.highestPrice,
     this.lowestPrice,
+    this.todayPrice,
+    this.monthlyLowest,
+    this.monthlyHighest,
     this.markets = const [],
     this.message,
     this.live = false,
@@ -87,6 +100,9 @@ class MarketPriceResult {
       averagePrice: (json['average_price'] as num?)?.toDouble(),
       highestPrice: (json['highest_price'] as num?)?.toDouble(),
       lowestPrice: (json['lowest_price'] as num?)?.toDouble(),
+      todayPrice: (json['today_price'] as num?)?.toDouble(),
+      monthlyLowest: (json['monthly_lowest'] as num?)?.toDouble(),
+      monthlyHighest: (json['monthly_highest'] as num?)?.toDouble(),
       markets: (json['markets'] as List<dynamic>? ?? [])
           .map((e) => MarketRecord.fromJson(e as Map<String, dynamic>))
           .toList(),
