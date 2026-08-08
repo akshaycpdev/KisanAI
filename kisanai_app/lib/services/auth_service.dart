@@ -79,50 +79,6 @@ class AuthService {
     throw AuthException(_extractError(response.body, "Invalid email or password."));
   }
 
-  /// Requests a 6-digit reset code be emailed to [email]. The backend
-  /// always returns the same generic confirmation, whether or not that
-  /// email is actually registered, so this never reveals which emails
-  /// have accounts.
-  static Future<String> forgotPassword({required String email}) async {
-    final response = await guardedHttp(
-      () => http.post(
-        Uri.parse(ApiConfig.authForgotPasswordEndpoint),
-        headers: const {"Content-Type": "application/json"},
-        body: jsonEncode({"email": email.trim()}),
-      ),
-    );
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      return data["message"] as String? ?? "If an account exists for that email, a reset code has been sent.";
-    }
-
-    throw AuthException(_extractError(response.body, "Couldn't send the reset code. Please try again."));
-  }
-
-  /// Redeems the emailed [code] to set a new password for [email].
-  static Future<void> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  }) async {
-    final response = await guardedHttp(
-      () => http.post(
-        Uri.parse(ApiConfig.authResetPasswordEndpoint),
-        headers: const {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "email": email.trim(),
-          "code": code.trim(),
-          "new_password": newPassword,
-        }),
-      ),
-    );
-
-    if (response.statusCode == 200) return;
-
-    throw AuthException(_extractError(response.body, "That code is invalid or has expired."));
-  }
-
   static Future<void> _saveSession(UserModel user) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userKey, jsonEncode(user.toJson()));

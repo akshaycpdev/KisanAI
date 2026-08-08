@@ -54,9 +54,4 @@ class ApiConfig {
   // name/email/phone — see backend/api/auth.py.
   static const String authRegisterEndpoint = "$baseUrl/auth/register";
   static const String authLoginEndpoint = "$baseUrl/auth/login";
-
-  // Forgot password: request an emailed 6-digit code, then redeem it
-  // along with a new password. See backend/api/auth.py.
-  static const String authForgotPasswordEndpoint = "$baseUrl/auth/forgot-password";
-  static const String authResetPasswordEndpoint = "$baseUrl/auth/reset-password";
 }

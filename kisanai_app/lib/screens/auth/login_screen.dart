@@ -4,7 +4,6 @@ import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../navigation/bottom_nav_screen.dart';
-import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -58,12 +57,6 @@ class _LoginScreenState extends State<LoginScreen> {
   void _goToRegister() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const RegisterScreen()),
-    );
-  }
-
-  void _goToForgotPassword() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
     );
   }
 
@@ -141,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Text('Password', style: AppTextStyles.labelLg()),
                         GestureDetector(
-                          onTap: _isSubmitting ? null : _goToForgotPassword,
+                          onTap: () {},
                           child: Text('Forgot?', style: AppTextStyles.labelMd(color: AppColors.primary)),
                         ),
                       ],
