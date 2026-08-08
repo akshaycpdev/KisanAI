@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>KISANAI needs camera access to scan crop leaves for disease detection.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>KISANAI needs photo library access so you can select a leaf photo to analyze.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

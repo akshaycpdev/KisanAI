@@ -23,6 +23,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/app_top_bar.dart';
 import '../screens/result/result_screen.dart';
+import 'camera_scan_screen.dart';
 
 /// Matches Stitch plant_scan: dashed upload area, camera/gallery buttons,
 /// primary "Analyze Plant" action, and a best-results tips card.
@@ -54,6 +55,19 @@ class _PlantScanScreenState extends State<PlantScanScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to pick image: $e')));
     }
+  }
+
+  /// Opens the live scan camera (framing guide, like a QR scanner) instead
+  /// of the plain native camera intent. Aligning the leaf inside the frame
+  /// before capture cuts down on accidental shots of hands/background
+  /// getting sent to the model and confidently misclassified.
+  Future<void> _openScanCamera() async {
+    final result = await Navigator.push<File>(
+      context,
+      MaterialPageRoute(builder: (_) => const CameraScanScreen(), fullscreenDialog: true),
+    );
+    if (result == null || !mounted) return;
+    setState(() => _selectedImage = result);
   }
 
   Future<void> _analyze() async {
@@ -205,7 +219,7 @@ class _PlantScanScreenState extends State<PlantScanScreen> {
                       child: SizedBox(
                         height: 56,
                         child: OutlinedButton.icon(
-                          onPressed: () => _pickImage(ImageSource.camera),
+                          onPressed: _openScanCamera,
                           style: OutlinedButton.styleFrom(
                             backgroundColor: AppColors.surfaceContainerHighest,
                             side: BorderSide.none,

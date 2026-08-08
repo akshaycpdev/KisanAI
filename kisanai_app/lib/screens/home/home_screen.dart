@@ -21,6 +21,7 @@ import '../../models/crop_recommendation_model.dart';
 import '../../services/crop_recommendation_service.dart';
 import '../../models/disease_risk_model.dart';
 import '../../services/disease_risk_service.dart';
+import '../../scan/camera_scan_screen.dart';
 
 // Note: Ensure ChatScreen import path matches your project structure:
 // import '../chat/chat_screen.dart'; 
@@ -51,9 +52,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
 
     if (picked == null) return;
+    await _analyzeFile(File(picked.path));
+  }
 
+  /// Opens the live scan camera (framing guide, like a QR scanner) instead
+  /// of the plain native camera intent, so the leaf gets aligned in-frame
+  /// before capture rather than accidentally photographing a hand/background
+  /// and having it confidently misclassified.
+  Future<void> _openScanCamera() async {
+    final captured = await Navigator.push<File>(
+      context,
+      MaterialPageRoute(builder: (_) => const CameraScanScreen(), fullscreenDialog: true),
+    );
+    if (captured == null) return;
+    await _analyzeFile(captured);
+  }
+
+  Future<void> _analyzeFile(File file) async {
     setState(() {
-      image = File(picked.path);
+      image = file;
       result = null;
       weather = null;
       advisory = null;
@@ -64,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      final response = await ApiService.predict(picked.path);
+      final response = await ApiService.predict(file.path);
 
       final location = await LocationService.getLocation();
 
@@ -93,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
           crop: response["crop"] ?? "Unknown",
           disease: response["disease"] ?? "Unknown",
           confidence: (response["confidence"] as num).toDouble(),
-          imagePath: picked.path,
+          imagePath: file.path,
           date: DateTime.now().toString(),
         ),
       );
@@ -247,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
               borderRadius: BorderRadius.circular(18),
             ),
           ),
-          onPressed: () => pickImage(ImageSource.camera),
+          onPressed: _openScanCamera,
           icon: const Icon(Icons.camera_alt),
           label: const Text(
             "Camera",
