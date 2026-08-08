@@ -1,3 +1,0 @@
-imagededup
-torchvision
-Pillow

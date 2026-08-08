@@ -22,9 +22,12 @@ __pycache__/
 
 # Model weights & datasets (large files, exceed GitHub's 100MB limit)
 dataset/
+kisanai_datasets/
+kisanai_datasets_duplicates/
 *.h5
 *.pt
 *.pth
+*.onnx
 *.zip
 *.PlantDiseaseDataset
 
