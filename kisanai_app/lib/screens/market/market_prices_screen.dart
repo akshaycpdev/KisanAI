@@ -410,12 +410,34 @@ class _MarketRecordTile extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('₹${record.modalPrice.toStringAsFixed(0)}', style: AppTextStyles.titleLg()),
-              Text('₹${record.minPrice.toStringAsFixed(0)}–₹${record.maxPrice.toStringAsFixed(0)}',
-                  style: AppTextStyles.labelMd()),
+              // Today's modal price — the official mandi rate for the day
+              Text(
+                '₹${record.modalPrice.toStringAsFixed(0)}',
+                style: AppTextStyles.titleLg().copyWith(fontWeight: FontWeight.w700),
+              ),
+              // "Today's Price" label
+              Container(
+                margin: const EdgeInsets.only(top: 2, bottom: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  "Today's Price",
+                  style: AppTextStyles.labelMd(color: AppColors.onSecondaryContainer)
+                      .copyWith(fontSize: 9, fontWeight: FontWeight.w600),
+                ),
+              ),
+              // Min–max range
+              Text(
+                '₹${record.minPrice.toStringAsFixed(0)}–₹${record.maxPrice.toStringAsFixed(0)}',
+                style: AppTextStyles.labelMd().copyWith(fontSize: 11),
+              ),
             ],
           ),
         ],
