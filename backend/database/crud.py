@@ -1,8 +1,10 @@
+import json
 import logging
 
 from database.database import SessionLocal
 from database.models import (
     ChatHistory,
+    Field,
     PredictionHistory,
     SeverityHistory,
     SchemeQuery,
@@ -79,6 +81,73 @@ def save_severity(
             recommendation=recommendation,
         )
     )
+
+
+def save_field(
+    user_id: str,
+    name: str,
+    coordinates: list,
+    agro_polygon_id: str = None,
+    area_hectares: float = None,
+    center: list = None,
+):
+    """Persist a farmer's field boundary. `coordinates` is a closed ring
+    of [lng, lat] pairs; `center` is an optional [lng, lat] pair."""
+    return _save(
+        Field(
+            user_id=user_id,
+            name=name,
+            agro_polygon_id=agro_polygon_id,
+            coordinates_json=json.dumps(coordinates),
+            area_hectares=area_hectares,
+            center_lng=(center[0] if center else None),
+            center_lat=(center[1] if center else None),
+        )
+    )
+
+
+def get_fields_by_user(user_id: str):
+    db = SessionLocal()
+    try:
+        return (
+            db.query(Field)
+            .filter(Field.user_id == user_id)
+            .order_by(Field.created_at.desc())
+            .all()
+        )
+    finally:
+        db.close()
+
+
+def get_field(field_id: int):
+    db = SessionLocal()
+    try:
+        return db.query(Field).filter(Field.id == field_id).first()
+    finally:
+        db.close()
+
+
+def delete_field(field_id: int, user_id: str) -> bool:
+    """Deletes a field only if it belongs to `user_id`. Returns True if a
+    row was deleted."""
+    db = SessionLocal()
+    try:
+        record = (
+            db.query(Field)
+            .filter(Field.id == field_id, Field.user_id == user_id)
+            .first()
+        )
+        if record is None:
+            return False
+        db.delete(record)
+        db.commit()
+        return True
+    except Exception:
+        db.rollback()
+        logger.exception("[database] Failed to delete field %s", field_id)
+        raise
+    finally:
+        db.close()
 
 
 def save_scheme_query(

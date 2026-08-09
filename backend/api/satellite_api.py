@@ -1,17 +1,25 @@
 """
-satellite_api.py — updated with per-farmer polygon ownership.
+satellite_api.py — per-farmer polygon ownership, backed by our own DB.
 
-Fix 2: POST /satellite/polygons now stores user_id alongside the polygon
-        name so every polygon is linked to the farmer who drew it.
+Fix 2: POST /satellite/polygons registers the polygon with Agromonitoring
+        (needed for imagery/NDVI lookups) AND saves a row in our own
+        `fields` table linking it to the farmer who drew it.
 
-Fix 3: GET /satellite/polygons?user_id=<id> returns ONLY that farmer's
-        polygons instead of every polygon on the shared Agromonitoring key.
+Fix 3: GET /satellite/polygons?user_id=<id> reads ONLY that farmer's rows
+        from our `fields` table — a normal indexed query — instead of
+        fetching Agromonitoring's entire polygon list and string-matching
+        a "<user_id>::<name>" prefix out of every polygon name.
+
+Fix 4: field data now survives locally even if something goes wrong on
+        Agromonitoring's side, and deleting a field is a real DB operation
+        instead of "impossible, we don't track that".
 """
 
 import logging
 
 from fastapi import APIRouter, HTTPException, Query
 
+from database import crud
 from models.satellite_request import CreatePolygonRequest, ImageSearchRequest
 from services.satellite_service import SatelliteService
 
@@ -23,54 +31,84 @@ router = APIRouter(
 )
 
 
+def _field_to_response(field) -> dict:
+    """Shapes a `Field` DB row into the JSON the Flutter app expects
+    (matches `SatellitePolygon.fromJson` — id/name/area/center)."""
+    return {
+        "id": field.agro_polygon_id or str(field.id),
+        "name": field.name,
+        "area": field.area_hectares,
+        "center": (
+            [field.center_lng, field.center_lat]
+            if field.center_lng is not None and field.center_lat is not None
+            else None
+        ),
+    }
+
+
 @router.get("/polygons")
 def list_polygons(user_id: str = Query(..., description="Farmer's user ID")):
-    """
-    Fix 3 — returns ONLY polygons that belong to this farmer.
-    Polygons are named with a user_id prefix (e.g. '42::MyFarm') so we
-    can filter Agromonitoring's flat list without a separate database table.
-    """
+    """Fix 3 — returns ONLY this farmer's fields, straight from our DB."""
     try:
-        all_polygons = SatelliteService.list_polygons()
+        fields = crud.get_fields_by_user(user_id)
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Agromonitoring error: {e}")
+        logger.exception("[satellite_api] Failed to read fields for user %s", user_id)
+        raise HTTPException(status_code=500, detail=f"Could not read saved fields: {e}")
 
-    # Filter: only return polygons whose name starts with this farmer's prefix
-    prefix = f"{user_id}::"
-    farmer_polygons = [
-        {**p, "name": p["name"].replace(prefix, "", 1)}  # strip prefix before sending to app
-        for p in all_polygons
-        if isinstance(p.get("name"), str) and p["name"].startswith(prefix)
-    ]
-
-    return farmer_polygons
+    return [_field_to_response(f) for f in fields]
 
 
 @router.post("/polygons")
 def create_polygon(request: CreatePolygonRequest):
     """
-    Fix 2 — stores user_id as a prefix in the polygon name.
-    e.g. farmer with id=42 names field 'MyFarm' -> stored as '42::MyFarm'
-    This lets us filter by farmer on GET without a separate DB table.
+    Fix 2 — registers the polygon with Agromonitoring (so we can fetch
+    imagery for it later), then saves it in our own `fields` table so the
+    farmer's field list doesn't depend on parsing Agromonitoring's data.
     """
-    # Embed user_id into the name so we can filter later
-    namespaced_name = f"{request.user_id}::{request.name}"
-
     geo_json = {
         "type": "Polygon",
         "coordinates": [request.coordinates],
     }
+
     try:
-        result = SatelliteService.create_polygon(
-            name=namespaced_name,
+        agro_result = SatelliteService.create_polygon(
+            name=request.name,
             geo_json=geo_json,
         )
-        # Strip the prefix back out before returning to the app
-        if isinstance(result.get("name"), str):
-            result["name"] = result["name"].replace(f"{request.user_id}::", "", 1)
-        return result
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Agromonitoring error: {e}")
+
+    try:
+        saved = crud.save_field(
+            user_id=request.user_id,
+            name=request.name,
+            coordinates=request.coordinates,
+            agro_polygon_id=str(agro_result.get("id")) if agro_result.get("id") else None,
+            area_hectares=agro_result.get("area"),
+            center=agro_result.get("center"),
+        )
+    except Exception as e:
+        # The Agromonitoring polygon was created but we couldn't save our
+        # local record of it — surface this clearly rather than silently
+        # losing track of the field.
+        logger.exception("[satellite_api] Agromonitoring polygon created but DB save failed")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Field was registered with the satellite provider but could not be saved: {e}",
+        )
+
+    return _field_to_response(saved)
+
+
+@router.delete("/polygons/{field_id}")
+def delete_polygon(field_id: int, user_id: str = Query(..., description="Farmer's user ID")):
+    """Deletes a farmer's saved field. Only removes our local record —
+    the Agromonitoring polygon is left in place (imagery history stays
+    available if it's ever re-linked)."""
+    deleted = crud.delete_field(field_id=field_id, user_id=user_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Field not found for this user")
+    return {"status": "deleted", "id": field_id}
 
 
 @router.post("/imagery")

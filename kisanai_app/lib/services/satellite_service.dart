@@ -7,11 +7,18 @@ import 'backend_exception.dart';
 
 /// Talks to GET/POST /satellite/polygons and POST /satellite/imagery on the
 /// KISANAI backend (which itself proxies the Agromonitoring API).
+///
+/// Fix 2 & 3: every call now includes the farmer's user_id so polygons are
+/// saved per-farmer and fetched per-farmer — not shared across all users.
 class SatelliteService {
-  /// Fields (polygons) the farmer has already registered.
-  static Future<List<SatellitePolygon>> listPolygons() async {
-    final response = await guardedHttp(
-        () => http.get(Uri.parse(ApiConfig.satellitePolygonsEndpoint)));
+  /// Fix 3 — fetch ONLY this farmer's registered fields.
+  static Future<List<SatellitePolygon>> listPolygons({
+    required String userId,
+  }) async {
+    final uri = Uri.parse(ApiConfig.satellitePolygonsEndpoint)
+        .replace(queryParameters: {"user_id": userId});
+
+    final response = await guardedHttp(() => http.get(uri));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as List<dynamic>;
@@ -23,18 +30,22 @@ class SatelliteService {
     throw Exception("Failed to fetch fields: ${response.body}");
   }
 
-  /// Registers a new field boundary. [coordinates] is a closed ring of
-  /// [longitude, latitude] pairs, e.g. the four corners of the field with
-  /// the first point repeated at the end.
+  /// Fix 2 — registers a new field boundary linked to this farmer's account.
+  /// [coordinates] is a closed ring of [longitude, latitude] pairs.
   static Future<SatellitePolygon> createPolygon({
+    required String userId,
     required String name,
     required List<List<double>> coordinates,
   }) async {
     final response = await guardedHttp(() => http.post(
-      Uri.parse(ApiConfig.satellitePolygonsEndpoint),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({"name": name, "coordinates": coordinates}),
-    ));
+          Uri.parse(ApiConfig.satellitePolygonsEndpoint),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "user_id": userId,
+            "name": name,
+            "coordinates": coordinates,
+          }),
+        ));
 
     if (response.statusCode == 200) {
       return SatellitePolygon.fromJson(
@@ -45,8 +56,7 @@ class SatelliteService {
     throw Exception("Failed to create field: ${response.body}");
   }
 
-  /// Recent satellite imagery for a field. [start]/[end] are unix
-  /// timestamps (seconds); defaults to the last 30 days.
+  /// Recent satellite imagery for a field. Defaults to the last 30 days.
   static Future<SatelliteImagerySearchResult> getImagery({
     required String polygonId,
     int? start,
@@ -54,18 +64,21 @@ class SatelliteService {
   }) async {
     final now = DateTime.now();
     final endTs = end ?? (now.millisecondsSinceEpoch ~/ 1000);
-    final startTs =
-        start ?? (now.subtract(const Duration(days: 30)).millisecondsSinceEpoch ~/ 1000);
+    final startTs = start ??
+        (now
+                .subtract(const Duration(days: 30))
+                .millisecondsSinceEpoch ~/
+            1000);
 
     final response = await guardedHttp(() => http.post(
-      Uri.parse(ApiConfig.satelliteImageryEndpoint),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({
-        "polygon_id": polygonId,
-        "start": startTs,
-        "end": endTs,
-      }),
-    ));
+          Uri.parse(ApiConfig.satelliteImageryEndpoint),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "polygon_id": polygonId,
+            "start": startTs,
+            "end": endTs,
+          }),
+        ));
 
     if (response.statusCode == 200) {
       return SatelliteImagerySearchResult.fromJson(
