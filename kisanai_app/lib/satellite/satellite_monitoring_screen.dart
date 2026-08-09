@@ -76,13 +76,18 @@ class _SatelliteMonitoringScreenState
     });
 
     try {
-      final result = await SatelliteService.getImagery(polygonId: polygonId);
+      final userId = _currentUser?.id.toString() ?? "guest";
+      final result = await SatelliteService.getImagery(
+        userId: userId,
+        polygonId: polygonId,
+      );
       setState(() {
         _imagery = result;
         _selectedImage = result.latest;
       });
-    } catch (_) {
+    } catch (e) {
       // No imagery yet for newly-drawn fields — fall through to placeholder.
+      debugPrint('[SatelliteMonitoring] imagery fetch failed: $e');
     }
 
     if (mounted) setState(() => _loadingImagery = false);

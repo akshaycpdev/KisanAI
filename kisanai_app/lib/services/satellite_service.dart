@@ -57,7 +57,12 @@ class SatelliteService {
   }
 
   /// Recent satellite imagery for a field. Defaults to the last 30 days.
+  ///
+  /// [userId] is required — the backend uses it to verify this polygon
+  /// actually belongs to the requesting farmer before fetching imagery for
+  /// it (see api/satellite_api.py `get_imagery`).
   static Future<SatelliteImagerySearchResult> getImagery({
+    required String userId,
     required String polygonId,
     int? start,
     int? end,
@@ -74,6 +79,7 @@ class SatelliteService {
           Uri.parse(ApiConfig.satelliteImageryEndpoint),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode({
+            "user_id": userId,
             "polygon_id": polygonId,
             "start": startTs,
             "end": endTs,
