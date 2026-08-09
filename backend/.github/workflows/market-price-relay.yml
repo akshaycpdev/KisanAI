@@ -1,0 +1,37 @@
+name: Market Price Relay
+
+# Keeps KisanAI's mandi prices live by fetching from Agmarknet on a
+# GitHub-hosted runner (a fresh IP that isn't blocked the way Render's
+# is) and pushing the results to the backend's /market/ingest endpoint.
+#
+# Runs automatically every 30 minutes, and can also be triggered by hand
+# from the Actions tab ("Run workflow") if you want a fresh push right
+# now without waiting for the next scheduled run.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install httpx
+
+      - name: Push fresh market prices
+        env:
+          AGMARKNET_API_KEY: ${{ secrets.AGMARKNET_API_KEY }}
+          INGEST_SECRET: ${{ secrets.INGEST_SECRET }}
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+        run: python local_market_relay.py
+        working-directory: .

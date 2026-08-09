@@ -5,25 +5,43 @@ consistently succeeds where httpx/requests get silently blocked
 not the IP - curl and Python's HTTP libraries present differently
 at the network level).
 
-Run from your own PC on a schedule (Task Scheduler) to keep KisanAI's
-market prices live.
+v3 - reads its configuration from environment variables instead of
+hardcoding them in the file. This is what lets the SAME script run
+either:
+  - locally on your own PC (export the three vars below, or put them
+    in a .env you source before running), or
+  - automatically on a schedule via GitHub Actions, which injects them
+    from encrypted repo secrets (see
+    .github/workflows/market-price-relay.yml) - nothing sensitive is
+    ever committed to the repo.
 
-Usage:
+Usage (local):
     pip install httpx
+    export AGMARKNET_API_KEY=...
+    export INGEST_SECRET=...
+    export BACKEND_URL=https://kisanai-adno.onrender.com
     python local_market_relay.py
 """
 import json
+import os
 import subprocess
 import sys
 import urllib.parse
 
 import httpx
 
-# --- Configuration ---
-AGMARKNET_API_KEY = "579b464db66ec23bdd0000018a41e89929014b50748a014dd096cf17"
-INGEST_SECRET = "pi8a2xdnekcou0t3r9l17y5vfb6m4qghjzsw"
-BACKEND_URL = "https://kisanai-adno.onrender.com"
+# --- Configuration (from environment - see module docstring) ---
+AGMARKNET_API_KEY = os.environ.get("AGMARKNET_API_KEY", "")
+INGEST_SECRET = os.environ.get("INGEST_SECRET", "")
+BACKEND_URL = os.environ.get("BACKEND_URL", "https://kisanai-adno.onrender.com")
 # ----------------------
+
+if not AGMARKNET_API_KEY or not INGEST_SECRET:
+    print(
+        "Missing AGMARKNET_API_KEY and/or INGEST_SECRET environment "
+        "variables. Set them before running (see module docstring)."
+    )
+    sys.exit(1)
 
 AGMARKNET_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"
 CROPS = ["Rice", "Wheat", "Onion", "Potato", "Tomato", "Maize", "Sugarcane"]
