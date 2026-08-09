@@ -113,8 +113,20 @@ def delete_polygon(field_id: int, user_id: str = Query(..., description="Farmer'
 
 @router.post("/imagery")
 def get_imagery(request: ImageSearchRequest):
+    # Fix 3 (actually enforced now) — make sure this polygon belongs to the
+    # farmer asking for it before we fetch anything.
+    field = crud.get_field_by_polygon_id(request.polygon_id, request.user_id)
+    if field is None:
+        raise HTTPException(status_code=404, detail="Field not found for this user")
+
+    if field.agro_polygon_id is None:
+        # The field was saved locally but never registered with
+        # Agromonitoring (e.g. that call failed at creation time), so there
+        # is no polygon id to search imagery for yet.
+        return {"status": "OK", "images": []}
+
     result = SatelliteService.get_imagery(
-        polygon_id=request.polygon_id,
+        polygon_id=field.agro_polygon_id,
         start=request.start,
         end=request.end,
     )

@@ -127,6 +127,27 @@ def get_field(field_id: int):
         db.close()
 
 
+def get_field_by_polygon_id(polygon_id: str, user_id: str):
+    """Looks up a field this farmer owns by the id the frontend is using to
+    reference it — which is either the Agromonitoring polygon id
+    (`agro_polygon_id`) or, if that registration never succeeded, our own
+    local row id (see `_field_to_response` in api/satellite_api.py).
+
+    Used to verify ownership before fetching imagery for a polygon, so one
+    farmer can't pull another farmer's field imagery by guessing/reusing a
+    polygon id.
+    """
+    db = SessionLocal()
+    try:
+        query = db.query(Field).filter(Field.user_id == user_id)
+        field = query.filter(Field.agro_polygon_id == polygon_id).first()
+        if field is None and polygon_id.isdigit():
+            field = query.filter(Field.id == int(polygon_id)).first()
+        return field
+    finally:
+        db.close()
+
+
 def delete_field(field_id: int, user_id: str) -> bool:
     """Deletes a field only if it belongs to `user_id`. Returns True if a
     row was deleted."""
