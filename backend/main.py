@@ -11,7 +11,6 @@ from api.schemes import router as scheme_router
 from api.market_api import router as market_router
 from api.fertilizer import router as fertilizer_router
 from api.maps_api import router as maps_router
-from api.satellite_api import router as satellite_router
 from database.database import engine, Base, check_db_connection
 from services.market_service import MarketService
 
@@ -67,7 +66,6 @@ app.include_router(scheme_router)
 app.include_router(market_router)
 app.include_router(fertilizer_router)
 app.include_router(maps_router)
-app.include_router(satellite_router)
 
 @app.get("/")
 def root():

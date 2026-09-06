@@ -63,37 +63,6 @@ class MarketQuery(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
-class Field(Base):
-    """
-    A farmer's field boundary.
-
-    We store this locally (in addition to registering it with
-    Agromonitoring — see services/satellite_service.py) so that:
-      - listing a farmer's fields is a plain indexed DB query instead of
-        fetching Agromonitoring's *entire* polygon list and string-matching
-        a "<user_id>::<name>" prefix out of every polygon name, and
-      - the field survives even if something goes wrong on Agromonitoring's
-        side (renamed/duplicated/rate-limited), since the name and
-        coordinates the farmer entered are safely ours.
-    `agro_polygon_id` links back to the corresponding Agromonitoring
-    polygon (used to fetch imagery/NDVI for this field).
-    """
-
-    __tablename__ = "fields"
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(String, nullable=False, index=True)
-    name = Column(String, nullable=False)
-    agro_polygon_id = Column(String, nullable=True, index=True)
-    # GeoJSON polygon coordinates ([[lng, lat], [lng, lat], ...] closed ring),
-    # stored as JSON text — no PostGIS extension required.
-    coordinates_json = Column(Text, nullable=False)
-    area_hectares = Column(Float, nullable=True)
-    center_lng = Column(Float, nullable=True)
-    center_lat = Column(Float, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-
 class FertilizerQuery(Base):
     __tablename__ = "fertilizer_queries"
 

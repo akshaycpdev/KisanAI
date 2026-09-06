@@ -95,7 +95,7 @@ KISANAI ("we", "us", or "our") provides an app that helps farmers diagnose crop 
 
 • Profile information you provide, such as your name, phone number, location, farm size, and primary crop.
 • Crop images you upload for disease scanning and diagnosis history.
-• Location data, used to show local weather, nearby shops, and satellite field data, when you grant permission.
+• Location data, used to show local weather and nearby shops, when you grant permission.
 • Usage data, such as app interactions and device information, to help us improve KISANAI.
 
 3. How We Use Your Information
@@ -107,7 +107,7 @@ KISANAI ("we", "us", or "our") provides an app that helps farmers diagnose crop 
 
 4. How We Share Information
 
-We do not sell your personal information. We may share data with service providers who help us operate KISANAI (such as cloud hosting and satellite imagery providers), and when required by law.
+We do not sell your personal information. We may share data with service providers who help us operate KISANAI (such as cloud hosting providers), and when required by law.
 
 5. Data Storage and Security
 
@@ -153,7 +153,7 @@ You agree not to misuse the app, including attempting to interfere with its norm
 
 6. Third-Party Data and Services
 
-Market prices, weather forecasts, satellite imagery, and government scheme information are sourced from third parties and may not always be complete, accurate, or up to date.
+Market prices, weather forecasts, and government scheme information are sourced from third parties and may not always be complete, accurate, or up to date.
 
 7. Limitation of Liability
 

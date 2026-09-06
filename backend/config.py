@@ -29,10 +29,6 @@ class Settings:
     # Nominatim's usage policy requires a real contact (email or URL) in
     # the User-Agent header of every request. Set this in .env / Render env vars.
     CONTACT_EMAIL: str = os.getenv("CONTACT_EMAIL", "")
-    
-    
-    # --- Satellite / Agromonitoring ---
-    AGRO_API_KEY: str = os.getenv("AGRO_API_KEY", "")
 
     # --- Market prices (Agmarknet / data.gov.in) ---
     AGMARKNET_API_KEY: str = os.getenv("AGMARKNET_API_KEY", "")
@@ -68,9 +64,6 @@ if not settings.GROQ_API_KEY:
 
 if not settings.GOOGLE_MAPS_API_KEY:
     print("[config] Warning: GOOGLE_MAPS_API_KEY is not set. Maps functionality will fail.")
-
-if not settings.AGRO_API_KEY:
-    print("[config] Warning: AGRO_API_KEY is not set. Satellite functionality will fail.")
 
 if not settings.AGMARKNET_API_KEY:
     print("[config] Warning: AGMARKNET_API_KEY is not set. Market prices will fall back to cached data only.")

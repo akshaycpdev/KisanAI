@@ -57,7 +57,7 @@ class AboutKisanaiScreen extends StatelessWidget {
                       title: 'Our Mission',
                       body:
                           'KISANAI puts an agronomist in every farmer\'s pocket. We combine AI-powered crop '
-                          'diagnostics, satellite field monitoring, live market prices, and weather intelligence '
+                          'diagnostics, live market prices, and weather intelligence '
                           'into one simple app, so farmers can make faster, better decisions and grow healthier, '
                           'more profitable harvests.',
                     ),
@@ -66,7 +66,6 @@ class AboutKisanaiScreen extends StatelessWidget {
                       bullets: const [
                         'Scan crop leaves to instantly detect diseases and pests',
                         'Get fertilizer and treatment recommendations tailored to your crop and soil',
-                        'Track field health with satellite imagery and NDVI monitoring',
                         'Check live mandi (market) prices before you sell',
                         'Chat with an AI assistant for on-the-spot farming advice',
                         'Discover nearby agri-input shops and government schemes',

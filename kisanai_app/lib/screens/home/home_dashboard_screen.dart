@@ -10,7 +10,6 @@ import '../chat/chat_screen.dart';
 import '../market/market_prices_screen.dart';
 import '../../schemas/agricultural_schemes_screen.dart';
 import '../fertilizer/fertilizer_recommendation_screen.dart';
-import '../../satellite/satellite_monitoring_screen.dart';
 import '../reports/reports_screen.dart';
 import '../shops/nearby_shops_map_screen.dart';
 import '../../models/weather_model.dart';
@@ -355,12 +354,6 @@ class _QuickActionsGrid extends StatelessWidget {
                   builder: (_) => const GuestGate(featureLabelKey: 'action_recommendations', child: ChatScreen()),
                 ),
               )),
-      _ActionItem(
-  Icons.satellite_alt_outlined,
-  'action_satellite',
-  AppColors.tertiary,
-  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SatelliteMonitoringScreen())),
-),
       _ActionItem(Icons.assessment_outlined, 'action_reports', AppColors.onSurfaceVariant,
     () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsScreen()))),
     ];
