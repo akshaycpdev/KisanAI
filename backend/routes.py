@@ -61,9 +61,8 @@ async def predict(file: UploadFile = File(...)):
     if not looks_like_plant(image):
         raise HTTPException(
             status_code=422,
-            detail="This doesn't look like a plant leaf. Please retake the "
-                   "photo with a single leaf filling most of the frame, "
-                   "under good lighting.",
+            detail="This image does not appear to contain a plant leaf. "
+                   "Please upload a clear photo of a single leaf from your plant.",
         )
 
     # Measure inference time
@@ -76,9 +75,8 @@ async def predict(file: UploadFile = File(...)):
     if result["confidence"] < MIN_PREDICTION_CONFIDENCE:
         raise HTTPException(
             status_code=422,
-            detail="Could not confidently identify a crop or disease from "
-                   "this photo. Please retake it with better lighting, "
-                   "focus, and a single leaf filling most of the frame.",
+            detail="The system could not confidently identify a crop or disease. "
+                   "Please upload a clearer photo with better lighting and focus.",
         )
 
     # Get disease information

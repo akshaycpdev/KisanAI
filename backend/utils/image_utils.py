@@ -27,8 +27,8 @@ def validate_upload(file: UploadFile, contents: bytes) -> None:
         if not _looks_like_allowed_image(contents):
             raise HTTPException(
                 status_code=415,
-                detail=f"Unsupported file type '{file.content_type}'. "
-                       f"Allowed types: {', '.join(ALLOWED_CONTENT_TYPES)}",
+                detail="Please upload a valid image file (JPEG, PNG, or WebP). "
+                       "Make sure the file is not corrupted or in an unsupported format.",
             )
 
     size_mb = len(contents) / (1024 * 1024)
