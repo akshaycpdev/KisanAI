@@ -1,5 +1,5 @@
 from torchvision import transforms
-from PIL import ImageEnhance
+from PIL import Image, ImageEnhance
 
 
 def get_train_transforms(image_size=224):
