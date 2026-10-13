@@ -23,7 +23,7 @@ from PIL import Image
 # Fraction of pixels that need to fall in the "vegetation-like" hue/sat/value
 # band below for an image to be treated as plausibly a plant leaf. Tuned
 # to reject non-plant images (cars, bikes, etc.) while allowing leaf photos.
-MIN_VEGETATION_FRACTION = 0.20
+MIN_VEGETATION_FRACTION = 0.15
 
 
 def looks_like_plant(image: Image.Image) -> bool:

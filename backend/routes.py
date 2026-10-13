@@ -29,7 +29,7 @@ knowledge = DiseaseKnowledge()
 # worth trusting - the classifier still has to pick *something* out of its
 # 38 known classes even for a bad/ambiguous photo, so a low top score is
 # the clearest remaining signal something's off.
-MIN_PREDICTION_CONFIDENCE = 40.0
+MIN_PREDICTION_CONFIDENCE = 65.0
 
 
 @router.get("/health")
@@ -62,7 +62,7 @@ async def predict(file: UploadFile = File(...)):
         raise HTTPException(
             status_code=422,
             detail="This image does not appear to contain a plant leaf. "
-                   "Please upload a clear photo of a single leaf from your plant.",
+                   "Please upload a clear photo of a single leaf from your plant with good lighting and focus.",
         )
 
     # Measure inference time
@@ -75,8 +75,8 @@ async def predict(file: UploadFile = File(...)):
     if result["confidence"] < MIN_PREDICTION_CONFIDENCE:
         raise HTTPException(
             status_code=422,
-            detail="The system could not confidently identify a crop or disease. "
-                   "Please upload a clearer photo with better lighting and focus.",
+            detail=f"The system could not identify a crop or disease with sufficient confidence ({result['confidence']:.1f}% < {MIN_PREDICTION_CONFIDENCE}%). "
+                   "Please upload a clearer, closer photo of a single leaf with good lighting and sharp focus.",
         )
 
     # Get disease information
