@@ -53,8 +53,10 @@ class OsmShopsService {
     }
 
     if (response.statusCode != 200) {
+      final body = jsonDecode(response.body) as Map<String, dynamic>?;
+      final errorMsg = body?['error_message'] ?? 'Unknown error';
       throw Exception(
-        "Couldn't load nearby shops (server returned ${response.statusCode}). Please try again.",
+        "Couldn't load nearby shops. ${errorMsg}. Please try again in a few minutes.",
       );
     }
 
