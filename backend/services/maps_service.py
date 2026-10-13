@@ -243,6 +243,14 @@ class MapsService:
             response = requests.post(
                 OVERPASS_URL, data={"data": query}, headers=HEADERS, timeout=45
             )
+            # Handle 406 Not Acceptable (rate limited) gracefully
+            if response.status_code == 406:
+                print(f"[maps_service] Overpass API returned 406 (rate limited)")
+                return {
+                    "status": "ERROR",
+                    "error_message": "Overpass API rate limit exceeded. Please try again later.",
+                    "shops": [],
+                }
             response.raise_for_status()
             data = response.json()
         except requests.RequestException as exc:

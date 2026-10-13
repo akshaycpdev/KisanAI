@@ -29,12 +29,14 @@ def geocode_address(request: GeocodeRequest):
 
 @router.post("/nearby-shops")
 def get_nearby_shops(request: NearbyShopsRequest):
+    print(f"[MAPS] Received request: lat={request.latitude}, lon={request.longitude}, radius={request.radius_m}, keyword={request.keyword}")
     result = MapsService.nearby_shops(
         latitude=request.latitude,
         longitude=request.longitude,
         radius_m=request.radius_m,
         keyword=request.keyword,
     )
+    print(f"[MAPS] Returning {len(result.get('shops', []))} shops with status={result['status']}")
 
     if result["status"] not in ("OK", "ZERO_RESULTS"):
         raise HTTPException(
