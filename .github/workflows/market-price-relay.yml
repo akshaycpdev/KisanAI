@@ -45,7 +45,8 @@ jobs:
           secret = os.environ["INGEST_SECRET"]
           backend = os.environ["BACKEND_URL"].rstrip("/")
 
-          failures = 0
+          fetch_failures = 0
+          push_failures = 0
 
           def fetch_via_curl(crop):
               params = {
@@ -69,7 +70,7 @@ jobs:
                   records = fetch_via_curl(crop)
               except Exception as e:
                   print(f"[{crop}] curl fetch from Agmarknet failed: {type(e).__name__}: {e}")
-                  failures += 1
+                  fetch_failures += 1
                   continue
 
               body = json.dumps({"crop": crop, "records": records}).encode()
@@ -87,11 +88,14 @@ jobs:
                       print(f"[{crop}] pushed {len(records)} records -> backend responded {resp.status}")
               except urllib.error.HTTPError as e:
                   print(f"[{crop}] backend rejected push: HTTP {e.code} {e.read().decode(errors='replace')}")
-                  failures += 1
+                  push_failures += 1
               except Exception as e:
                   print(f"[{crop}] push to backend failed: {type(e).__name__}: {e}")
-                  failures += 1
+                  push_failures += 1
 
-          if failures:
-              raise SystemExit(f"{failures} crop(s) failed - see logs above.")
+          if push_failures:
+              raise SystemExit(f"{push_failures} backend push(es) failed - see logs above.")
+
+          if fetch_failures:
+              print(f"Warning: {fetch_failures} crop fetch(es) failed from Agmarknet; relay will continue.")
           EOF
