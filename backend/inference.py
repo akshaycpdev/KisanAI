@@ -64,7 +64,10 @@ class Predictor:
         self.model = load_model(model_path, num_classes=len(self.idx_to_class))
         self.transform = get_val_transforms(image_size)
 
-    def predict(self, image: Image.Image):
+    def predict(self, image: Image.Image, top_k: int = 3):
+        """
+        Return top-k predictions with their crops, diseases, and confidence scores.
+        """
 
         # Preprocess to handle different lighting conditions
         image = preprocess_for_inference(image, self.image_size)
@@ -74,15 +77,18 @@ class Predictor:
             logits = self.model(tensor)
             probabilities = F.softmax(logits, dim=1)[0]
 
-        idx = int(torch.argmax(probabilities).item())
-        confidence = float(probabilities[idx].item()) * 100
+        # Get top-k predictions
+        top_probs, top_indices = torch.topk(probabilities, k=top_k)
 
-        class_name = self.idx_to_class.get(idx, f"Unknown_{idx}")
+        predictions = []
+        for prob, idx in zip(top_probs, top_indices):
+            confidence = float(prob.item()) * 100
+            class_name = self.idx_to_class.get(int(idx), f"Unknown_{idx}")
+            crop, disease = split_class_name(class_name)
+            predictions.append({
+                "crop": crop,
+                "disease": disease,
+                "confidence": round(confidence, 2),
+            })
 
-        crop, disease = split_class_name(class_name)
-
-        return {
-            "crop": crop,
-            "disease": disease,
-            "confidence": round(confidence, 2),
-        }
+        return predictions

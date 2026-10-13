@@ -65,15 +65,24 @@ async def predict(file: UploadFile = File(...)):
     # Measure inference time
     start = time.perf_counter()
 
-    result = predictor.predict(image)
+    # Get top-3 predictions
+    predictions = predictor.predict(image, top_k=3)
     elapsed = (time.perf_counter() - start) * 1000
 
-    logger.info(f"[predict] Prediction result: crop={result['crop']}, disease={result['disease']}, confidence={result['confidence']:.1f}%")
+    # Use the top prediction
+    result = predictions[0]
+    top3_confidences = [p["confidence"] for p in predictions]
 
-    if result["confidence"] < MIN_PREDICTION_CONFIDENCE:
-        logger.warning(f"[predict] Confidence too low: {result['confidence']:.1f}% < {MIN_PREDICTION_CONFIDENCE}%")
-        # Log but still return the result with a warning
+    logger.info(f"[predict] Top-3 predictions: {top3_confidences}")
+
+    # Check if the model is uncertain (low top confidence or large gap between top-1 and top-2)
+    gap = result["confidence"] - (predictions[1]["confidence"] if len(predictions) > 1 else 0)
+    if result["confidence"] < MIN_PREDICTION_CONFIDENCE or gap < 10.0:
+        logger.warning(f"[predict] Model uncertain: confidence={result['confidence']:.1f}%, gap={gap:.1f}%")
         result["low_confidence"] = True
+        result["warning"] = "The model is uncertain about this prediction. Please upload a clearer, closer photo of a single leaf with good lighting."
+    else:
+        result["warning"] = None
 
     # Get disease information
     info = knowledge.get(
@@ -84,8 +93,9 @@ async def predict(file: UploadFile = File(...)):
     # Merge prediction with knowledge base
     result.update(info)
 
-    # Add inference time
+    # Add inference time and top-3 predictions
     result["inference_ms"] = round(elapsed, 2)
+    result["top_predictions"] = predictions
 
     try:
         save_prediction(
