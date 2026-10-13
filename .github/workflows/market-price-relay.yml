@@ -45,7 +45,9 @@ jobs:
           secret = os.environ["INGEST_SECRET"]
           backend = os.environ["BACKEND_URL"].rstrip("/")
 
-          failures = 0
+          fetch_failures = 0
+          push_failures = 0
+          successful_fetches = 0
 
           def fetch_via_curl(crop):
               params = {
@@ -56,7 +58,15 @@ jobs:
               }
               url = f"{AGMARKNET_URL}?{urllib.parse.urlencode(params)}"
               result = subprocess.run(
-                  ["curl", "-s", "--max-time", "20", url],
+                  [
+                      "curl",
+                      "-sS",
+                      "--connect-timeout", "10",
+                      "--max-time", "30",
+                      "--retry", "3",
+                      "--retry-all-errors",
+                      url,
+                  ],
                   capture_output=True, text=True,
               )
               if result.returncode != 0:
@@ -69,8 +79,9 @@ jobs:
                   records = fetch_via_curl(crop)
               except Exception as e:
                   print(f"[{crop}] curl fetch from Agmarknet failed: {type(e).__name__}: {e}")
-                  failures += 1
+                  fetch_failures += 1
                   continue
+              successful_fetches += 1
 
               body = json.dumps({"crop": crop, "records": records}).encode()
               req = urllib.request.Request(
@@ -87,11 +98,18 @@ jobs:
                       print(f"[{crop}] pushed {len(records)} records -> backend responded {resp.status}")
               except urllib.error.HTTPError as e:
                   print(f"[{crop}] backend rejected push: HTTP {e.code} {e.read().decode(errors='replace')}")
-                  failures += 1
+                  push_failures += 1
               except Exception as e:
                   print(f"[{crop}] push to backend failed: {type(e).__name__}: {e}")
-                  failures += 1
+                  push_failures += 1
 
-          if failures:
-              raise SystemExit(f"{failures} crop(s) failed - see logs above.")
+          if push_failures:
+              raise SystemExit(f"{push_failures} crop(s) failed during backend push - see logs above.")
+          if successful_fetches == 0 and fetch_failures:
+              print(
+                  f"All {fetch_failures} Agmarknet fetches failed; treating this run as a "
+                  "non-fatal upstream outage."
+              )
+          elif fetch_failures:
+              print(f"{fetch_failures} crop(s) skipped because Agmarknet fetch failed.")
           EOF
