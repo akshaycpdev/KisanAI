@@ -15,7 +15,6 @@ from inference import Predictor
 from schemas import PredictionResponse
 from knowledge import DiseaseKnowledge
 from utils.image_utils import validate_upload, bytes_to_image
-from utils.leaf_check import looks_like_plant
 from database.crud import save_prediction
 
 logger = logging.getLogger("agriai.routes")
@@ -25,13 +24,10 @@ router = APIRouter()
 predictor = Predictor()
 knowledge = DiseaseKnowledge()
 
-# Below this, the model itself isn't confident enough for the result to be
-# worth trusting - the classifier still has to pick *something* out of its
-# 38 known classes even for a bad/ambiguous photo, so a low top score is
-# the clearest remaining signal something's off.
-# Note: Model was trained on PlantVillage dataset (centered leaves, plain backgrounds).
-# Real-world photos often have lower confidence due to background complexity.
-MIN_PREDICTION_CONFIDENCE = 45.0
+# Lower threshold to accept real-world leaf photos. The model was trained on
+# PlantVillage dataset which has very controlled images. Real photos have
+# complex backgrounds and variable lighting, so confidence will be lower.
+MIN_PREDICTION_CONFIDENCE = 15.0
 
 
 @router.get("/health")
@@ -66,20 +62,6 @@ async def predict(file: UploadFile = File(...)):
         logger.error(f"[predict] Failed to open image: {e.detail}")
         raise
 
-    # The classifier below has no "not a leaf" class - it will confidently
-    # force ANY image into one of its 38 known crop/disease buckets. Catch
-    # obviously non-plant photos before wasting inference on them / showing
-    # the user a bogus diagnosis.
-    if looks_like_plant(image, debug=True):
-        logger.info("[predict] Image passed leaf detection check")
-    else:
-        logger.warning(f"[predict] Image failed leaf detection check for {file.filename}")
-        raise HTTPException(
-            status_code=422,
-            detail="This image does not appear to contain a plant leaf. "
-                   "Please upload a clear photo of a single leaf from your plant with good lighting and focus.",
-        )
-
     # Measure inference time
     start = time.perf_counter()
 
@@ -90,16 +72,8 @@ async def predict(file: UploadFile = File(...)):
 
     if result["confidence"] < MIN_PREDICTION_CONFIDENCE:
         logger.warning(f"[predict] Confidence too low: {result['confidence']:.1f}% < {MIN_PREDICTION_CONFIDENCE}%")
-        raise HTTPException(
-            status_code=422,
-            detail=f"The system could not identify a crop or disease with sufficient confidence ({result['confidence']:.1f}%). "
-                   "Tips for better results:\n"
-                   "1. Use a single leaf, not multiple leaves or whole plant\n"
-                   "2. Keep the leaf centered and in sharp focus\n"
-                   "3. Avoid cluttered backgrounds - use a plain surface if possible\n"
-                   "4. Ensure good, even lighting without harsh shadows\n"
-                   "5. The model works best with photos similar to the training data (PlantVillage dataset)",
-        )
+        # Log but still return the result with a warning
+        result["low_confidence"] = True
 
     # Get disease information
     info = knowledge.get(

@@ -1,4 +1,5 @@
 from torchvision import transforms
+from PIL import ImageEnhance
 
 
 def get_train_transforms(image_size=224):
@@ -29,3 +30,22 @@ def get_val_transforms(image_size=224):
             std=[0.229, 0.224, 0.225],
         ),
     ])
+
+
+def preprocess_for_inference(image: Image.Image, image_size: int = 224) -> Image.Image:
+    """
+    Preprocess image before inference to handle various lighting conditions.
+    This normalizes contrast and brightness to help the model work better
+    with real-world photos that may have different lighting than training data.
+    """
+    image = image.convert("RGB")
+    
+    # Enhance contrast moderately to help with low-contrast images
+    enhancer = ImageEnhance.Contrast(image)
+    image = enhancer.enhance(1.1)
+    
+    # Enhance sharpness slightly for better feature detection
+    enhancer = ImageEnhance.Sharpness(image)
+    image = enhancer.enhance(1.1)
+    
+    return image

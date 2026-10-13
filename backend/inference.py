@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from model_loader import load_class_map, load_model
-from transforms import get_val_transforms
+from transforms import get_val_transforms, preprocess_for_inference
 
 
 def split_class_name(name: str):
@@ -66,7 +66,8 @@ class Predictor:
 
     def predict(self, image: Image.Image):
 
-        image = image.convert("RGB")
+        # Preprocess to handle different lighting conditions
+        image = preprocess_for_inference(image, self.image_size)
         tensor = self.transform(image).unsqueeze(0).to(self.device)
 
         with torch.no_grad():

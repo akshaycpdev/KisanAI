@@ -17,14 +17,15 @@ class DiseaseKnowledge:
 
     def get(self, crop, disease):
 
-        key = f"{crop}/{disease}"
+        # Try both separators used in training data
+        for sep in ("/", "___"):
+            key = f"{crop}{sep}{disease}"
+            if key in self.data:
+                return self.data[key]
 
-        return self.data.get(
-            key,
-            {
-                "description": "",
-                "symptoms": [],
-                "treatment": [],
-                "prevention": [],
-            },
-        )
+        return {
+            "description": "",
+            "symptoms": [],
+            "treatment": [],
+            "prevention": [],
+        }
