@@ -26,7 +26,7 @@ from PIL import Image
 MIN_VEGETATION_FRACTION = 0.15
 
 
-def looks_like_plant(image: Image.Image) -> bool:
+def looks_like_plant(image: Image.Image, debug: bool = False) -> bool:
     img = image.convert("RGB").resize((128, 128))
     arr = np.asarray(img).astype("float32") / 255.0
 
@@ -59,4 +59,6 @@ def looks_like_plant(image: Image.Image) -> bool:
     )
 
     fraction = float(vegetation.mean())
+    if debug:
+        print(f"DEBUG: Vegetation fraction = {fraction:.3f} (threshold = {MIN_VEGETATION_FRACTION})")
     return fraction >= MIN_VEGETATION_FRACTION

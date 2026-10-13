@@ -42,23 +42,36 @@ def health():
 
 @router.post("/predict", response_model=PredictionResponse)
 async def predict(file: UploadFile = File(...)):
-    print("Filename:", file.filename)
-    print("Content-Type:", file.content_type)
+    logger.info(f"[predict] Received file: {file.filename} (type: {file.content_type})")
 
     # Read uploaded file
     contents = await file.read()
+    logger.info(f"[predict] Read {len(contents)} bytes")
 
     # Validate content-type and size
-    validate_upload(file, contents)
+    try:
+        validate_upload(file, contents)
+        logger.info("[predict] Image validation passed")
+    except HTTPException as e:
+        logger.error(f"[predict] Validation failed: {e.detail}")
+        raise
 
     # Open image safely
-    image = bytes_to_image(contents).convert("RGB")
+    try:
+        image = bytes_to_image(contents).convert("RGB")
+        logger.info(f"[predict] Image opened successfully: {image.size} pixels")
+    except HTTPException as e:
+        logger.error(f"[predict] Failed to open image: {e.detail}")
+        raise
 
     # The classifier below has no "not a leaf" class - it will confidently
     # force ANY image into one of its 38 known crop/disease buckets. Catch
     # obviously non-plant photos before wasting inference on them / showing
     # the user a bogus diagnosis.
-    if not looks_like_plant(image):
+    if looks_like_plant(image, debug=True):
+        logger.info("[predict] Image passed leaf detection check")
+    else:
+        logger.warning(f"[predict] Image failed leaf detection check for {file.filename}")
         raise HTTPException(
             status_code=422,
             detail="This image does not appear to contain a plant leaf. "
@@ -69,10 +82,12 @@ async def predict(file: UploadFile = File(...)):
     start = time.perf_counter()
 
     result = predictor.predict(image)
-
     elapsed = (time.perf_counter() - start) * 1000
 
+    logger.info(f"[predict] Prediction result: crop={result['crop']}, disease={result['disease']}, confidence={result['confidence']:.1f}%")
+
     if result["confidence"] < MIN_PREDICTION_CONFIDENCE:
+        logger.warning(f"[predict] Confidence too low: {result['confidence']:.1f}% < {MIN_PREDICTION_CONFIDENCE}%")
         raise HTTPException(
             status_code=422,
             detail=f"The system could not identify a crop or disease with sufficient confidence ({result['confidence']:.1f}% < {MIN_PREDICTION_CONFIDENCE}%). "
