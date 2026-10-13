@@ -29,7 +29,9 @@ knowledge = DiseaseKnowledge()
 # worth trusting - the classifier still has to pick *something* out of its
 # 38 known classes even for a bad/ambiguous photo, so a low top score is
 # the clearest remaining signal something's off.
-MIN_PREDICTION_CONFIDENCE = 65.0
+# Note: Model was trained on PlantVillage dataset (centered leaves, plain backgrounds).
+# Real-world photos often have lower confidence due to background complexity.
+MIN_PREDICTION_CONFIDENCE = 45.0
 
 
 @router.get("/health")
@@ -90,8 +92,13 @@ async def predict(file: UploadFile = File(...)):
         logger.warning(f"[predict] Confidence too low: {result['confidence']:.1f}% < {MIN_PREDICTION_CONFIDENCE}%")
         raise HTTPException(
             status_code=422,
-            detail=f"The system could not identify a crop or disease with sufficient confidence ({result['confidence']:.1f}% < {MIN_PREDICTION_CONFIDENCE}%). "
-                   "Please upload a clearer, closer photo of a single leaf with good lighting and sharp focus.",
+            detail=f"The system could not identify a crop or disease with sufficient confidence ({result['confidence']:.1f}%). "
+                   "Tips for better results:\n"
+                   "1. Use a single leaf, not multiple leaves or whole plant\n"
+                   "2. Keep the leaf centered and in sharp focus\n"
+                   "3. Avoid cluttered backgrounds - use a plain surface if possible\n"
+                   "4. Ensure good, even lighting without harsh shadows\n"
+                   "5. The model works best with photos similar to the training data (PlantVillage dataset)",
         )
 
     # Get disease information
