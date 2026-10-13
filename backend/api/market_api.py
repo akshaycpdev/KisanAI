@@ -1,5 +1,6 @@
 import json
 import time
+from typing import List, Dict
 
 import httpx
 from fastapi import APIRouter, Header, HTTPException
@@ -18,7 +19,7 @@ router = APIRouter(
 
 class IngestPayload(BaseModel):
     crop: str
-    records: list[dict]
+    records: List[Dict]
 
 
 @router.post("/ingest")

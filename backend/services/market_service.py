@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import time
+from typing import Optional, List, Dict
 
 import httpx
 
@@ -39,10 +40,10 @@ class MarketService:
     # the user's request on a live call that has proven unreliable from
     # Render's network (consistent ReadTimeouts even at 20s+, despite the
     # key and the API itself being fine - confirmed working via direct curl).
-    _cache: dict[str, dict] = {}
+    _cache: Dict[str, Dict] = {}
 
     @staticmethod
-    def _load_fallback_records() -> list[dict]:
+    def _load_fallback_records() -> List[Dict]:
         try:
             with open(MarketService.FALLBACK_FILE, encoding="utf-8") as f:
                 data = json.load(f)
@@ -53,8 +54,8 @@ class MarketService:
 
     @staticmethod
     async def _fetch_live_records(
-        crop: str, state: str | None, timeout_seconds: float = 20.0
-    ) -> list[dict] | None:
+        crop: str, state: Optional[str], timeout_seconds: float = 20.0
+    ) -> Optional[List[Dict]]:
         """Calls the live Agmarknet API. Returns None if it couldn't be reached
         (missing key, network error, bad response) so the caller can fall back."""
         if not settings.AGMARKNET_API_KEY:
@@ -134,7 +135,7 @@ class MarketService:
         )
 
     @staticmethod
-    def ingest_records(crop: str, records: list[dict]) -> None:
+    def ingest_records(crop: str, records: List[Dict]) -> None:
         """Populate the cache from an external source (the GitHub Actions
         relay hitting /market/ingest), for use when Render's own network
         can't reach api.data.gov.in directly. Marked the same as a normal
@@ -149,7 +150,7 @@ class MarketService:
         )
 
     @staticmethod
-    def _summarize(crop: str, state: str | None, records: list[dict], live: bool) -> dict:
+    def _summarize(crop: str, state: Optional[str], records: List[Dict], live: bool) -> Dict:
         from datetime import datetime
 
         filtered = [
@@ -191,7 +192,7 @@ class MarketService:
         if not month_records:
             month_records = filtered
 
-        def extract_prices(recs: list[dict]) -> list[float]:
+        def extract_prices(recs: List[Dict]) -> List[float]:
             out = []
             for r in recs:
                 try:
@@ -227,7 +228,7 @@ class MarketService:
         }
 
     @staticmethod
-    async def get_prices(crop: str, state: str | None = None) -> dict:
+    async def get_prices(crop: str, state: Optional[str] = None) -> Dict:
         """Live mandi prices for `crop` (optionally filtered by `state`).
 
         Order of preference:

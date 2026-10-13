@@ -1,4 +1,11 @@
 import logging
+import sys
+import os
+
+# Add backend directory to Python path when running as backend.main
+backend_dir = os.path.dirname(os.path.abspath(__file__))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

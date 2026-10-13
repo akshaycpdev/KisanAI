@@ -47,7 +47,7 @@ AGMARKNET_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a4
 CROPS = ["Rice", "Wheat", "Onion", "Potato", "Tomato", "Maize", "Sugarcane"]
 
 
-def fetch_via_curl(crop: str) -> list[dict]:
+def fetch_via_curl(crop: str) -> List[Dict]:
     """Fetch records for one crop by shelling out to curl (bypasses
     whatever is silently blocking Python's own HTTP clients)."""
     params = {
