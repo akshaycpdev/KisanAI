@@ -45,6 +45,7 @@ networkx==3.2.1
 numpy==1.26.4
 openai
 SQLAlchemy
+psycopg
 psycopg2-binary
 pillow==11.3.0
 proto-plus==1.27.2
