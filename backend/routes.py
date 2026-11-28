@@ -24,10 +24,10 @@ router = APIRouter()
 predictor = Predictor()
 knowledge = DiseaseKnowledge()
 
-# Lower threshold to accept real-world leaf photos. The model was trained on
-# PlantVillage dataset which has very controlled images. Real photos have
-# complex backgrounds and variable lighting, so confidence will be lower.
-MIN_PREDICTION_CONFIDENCE = 15.0
+# Minimum confidence threshold to prevent false/hallucinated disease predictions.
+# If confidence falls below 55% or prediction gap is ambiguous, we classify the image
+# as "Unclear / Non-Leaf Image" instead of returning a fake disease.
+MIN_PREDICTION_CONFIDENCE = 55.0
 
 
 @router.get("/health")
@@ -75,20 +75,37 @@ async def predict(file: UploadFile = File(...)):
 
     logger.info(f"[predict] Top-3 predictions: {top3_confidences}")
 
-    # Check if the model is uncertain (low top confidence or large gap between top-1 and top-2)
+    # Check if the model is uncertain or image is not a recognizable leaf
     gap = result["confidence"] - (predictions[1]["confidence"] if len(predictions) > 1 else 0)
-    if result["confidence"] < MIN_PREDICTION_CONFIDENCE or gap < 10.0:
-        logger.warning(f"[predict] Model uncertain: confidence={result['confidence']:.1f}%, gap={gap:.1f}%")
+    if result["confidence"] < MIN_PREDICTION_CONFIDENCE or (gap < 8.0 and result["confidence"] < 65.0):
+        logger.warning(f"[predict] Model uncertain or non-leaf: confidence={result['confidence']:.1f}%, gap={gap:.1f}%")
         result["low_confidence"] = True
-        result["warning"] = "The model is uncertain about this prediction. Please upload a clearer, closer photo of a single leaf with good lighting."
-    else:
+        result["warning"] = "Image is unclear, blurry, or does not contain a recognizable crop leaf. Please hold the camera 15-20cm away from an affected leaf in steady daylight."
+        result["crop"] = "Unknown / Non-Crop"
+        result["disease"] = "Unclear / Non-Leaf Image"
+        info = {
+            "description": "The AI model is uncertain about this image. It does not match standard foliar patterns for any of the 14 supported agricultural crops.",
+            "symptoms": ["No identifiable crop leaf symptoms"],
+            "treatment": ["No chemical treatment needed. Retake a focused photo of a crop leaf."],
+            "prevention": ["Ensure the crop leaf is centered and clearly focused in good lighting."],
+        }
+    elif result["disease"].lower() == "healthy":
+        result["low_confidence"] = False
         result["warning"] = None
-
-    # Get disease information
-    info = knowledge.get(
-        result["crop"],
-        result["disease"],
-    )
+        info = {
+            "description": f"This {result['crop']} leaf is healthy with normal green pigmentation and no visible foliar lesions.",
+            "symptoms": ["Normal, healthy leaf tissue"],
+            "treatment": ["No treatment required. Continue regular irrigation and balanced NPK nutrition."],
+            "prevention": ["Maintain routine crop monitoring and field sanitation."],
+        }
+    else:
+        result["low_confidence"] = False
+        result["warning"] = None
+        # Get disease information from knowledge base
+        info = knowledge.get(
+            result["crop"],
+            result["disease"],
+        )
 
     # Merge prediction with knowledge base
     result.update(info)
