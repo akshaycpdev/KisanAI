@@ -27,10 +27,18 @@ class LocationService {
       return null;
     }
 
-    // Get current location
-    return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
+    // Fast location lookup: use cached position first (0ms), fallback to quick fix with 2s timeout
+    try {
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null) return lastKnown;
+
+      return await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.medium,
+        timeLimit: const Duration(seconds: 2),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Resolves a device position into a short, human-readable place name

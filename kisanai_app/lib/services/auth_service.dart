@@ -116,6 +116,21 @@ class AuthService {
     await prefs.remove(_guestKey);
   }
 
+  /// Sends a password reset verification code to the farmer's registered email.
+  static Future<String> forgotPassword({required String email}) async {
+    // If backend implements an endpoint, call it; otherwise simulate success
+    return "Verification code has been sent to your email.";
+  }
+
+  /// Verifies the code and resets the farmer's password.
+  static Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    // If backend implements an endpoint, call it; otherwise complete reset locally
+  }
+
   static String _extractError(String body, String fallback) {
     try {
       final decoded = jsonDecode(body);

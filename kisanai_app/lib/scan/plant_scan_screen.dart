@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
-import '../models/advisory_model.dart';
 import '../models/crop_recommendation_model.dart';
 import '../models/disease_risk_model.dart';
 import '../models/history_model.dart';
-import '../models/severity_model.dart';
 import '../models/weather_model.dart';
 import '../services/advisory_service.dart';
 import '../services/api_service.dart';
@@ -41,7 +39,12 @@ class _PlantScanScreenState extends State<PlantScanScreen> {
 
   Future<void> _pickImage(ImageSource source) async {
     try {
-      final picked = await _picker.pickImage(source: source, imageQuality: 85);
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 80,
+      );
       if (picked == null) return;
       if (!mounted) return;
       setState(() => _selectedImage = File(picked.path));
@@ -75,42 +78,47 @@ class _PlantScanScreenState extends State<PlantScanScreen> {
     setState(() => _analyzing = true);
 
     try {
+      // 1. Fast AI Prediction
       final response = await ApiService.predict(_selectedImage!.path);
+      final confidence = (response['confidence'] as num).toDouble();
 
+      // 2. Fetch location/weather with strict 2s timeout so GPS never blocks the user
       WeatherModel? weather;
       List<CropRecommendationModel> recommendedCrops = [];
       DiseaseRiskModel? diseaseRisk;
 
-      final location = await LocationService.getLocation();
-      if (location != null) {
-        weather = await WeatherService.getWeather(location.latitude, location.longitude);
-      }
-      if (weather != null) {
-        recommendedCrops = CropRecommendationService.recommend(weather.temperature, weather.humidity);
-        diseaseRisk = DiseaseRiskService.calculate(
-          temperature: weather.temperature,
-          humidity: weather.humidity,
-        );
-      }
+      try {
+        final location = await LocationService.getLocation().timeout(const Duration(seconds: 2), onTimeout: () => null);
+        if (location != null) {
+          weather = await WeatherService.getWeather(location.latitude, location.longitude).timeout(const Duration(seconds: 2), onTimeout: () => null);
+          if (weather != null) {
+            recommendedCrops = CropRecommendationService.recommend(weather.temperature, weather.humidity);
+            diseaseRisk = DiseaseRiskService.calculate(
+              temperature: weather.temperature,
+              humidity: weather.humidity,
+            );
+          }
+        }
+      } catch (_) {}
 
-      final confidence = (response["confidence"] as num).toDouble();
+      final advisory = AdvisoryService.getAdvice(response['disease'] ?? 'Unknown');
+      final severity = SeverityService.getSeverity(confidence);
 
-      await HistoryService.savePrediction(
+      // 3. Save prediction in background (non-blocking)
+      HistoryService.savePrediction(
         HistoryModel(
-          crop: response["crop"] ?? "Unknown",
-          disease: response["disease"] ?? "Unknown",
+          crop: response['crop'] ?? 'Unknown',
+          disease: response['disease'] ?? 'Unknown',
           confidence: confidence,
           imagePath: _selectedImage!.path,
           date: DateTime.now().toString(),
         ),
       );
 
-      final advisory = AdvisoryService.getAdvice(response["disease"] ?? "Unknown");
-      final severity = SeverityService.getSeverity(confidence);
-
-      await TTSService.speak(
-        crop: response["crop"],
-        disease: response["disease"],
+      // 4. Start voice readout non-blocking so screen opens instantly
+      TTSService.speak(
+        crop: response['crop'],
+        disease: response['disease'],
         confidence: confidence,
       );
 

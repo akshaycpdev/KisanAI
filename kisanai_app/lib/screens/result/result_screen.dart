@@ -38,14 +38,46 @@ class ResultScreen extends StatelessWidget {
     required this.recommendedCrops,
   });
 
-  String get _crop => result['crop']?.toString() ?? 'Rice';
-  String get _disease => result['disease']?.toString() ?? severity?.severity ?? 'Blast';
-  double get _confidence => severity != null ? severity!.confidence : (result['confidence'] as num?)?.toDouble() ?? 92;
-  String get _severityLabel => severity?.severity ?? 'Moderate';
-  String get _spreadRisk => diseaseRisk?.level ?? 'High';
-  String get _treatment => advisory?.diseaseControl ??
-      advisory?.recommendation ??
-      'Apply Tricyclazole or Isoprothiolane based fungicides immediately. Ensure even coverage across the canopy. Avoid high nitrogen application during this stage.';
+  String get _crop => result['crop']?.toString() ?? 'Unknown';
+  String get _disease => result['disease']?.toString() ?? (severity?.severity ?? 'Unknown');
+  double get _confidence => (result['confidence'] as num?)?.toDouble() ?? (severity?.confidence ?? 0);
+
+  bool get _isUnclear =>
+      (result['low_confidence'] == true) ||
+      _crop.toLowerCase().contains('unknown') ||
+      _crop.toLowerCase().contains('unclear') ||
+      _disease.toLowerCase().contains('unclear') ||
+      _confidence < 50.0;
+
+  bool get _isHealthy => _disease.toLowerCase() == 'healthy';
+
+  String get _severityLabel => _isHealthy
+      ? 'Healthy (0%)'
+      : _isUnclear
+          ? 'N/A'
+          : (severity?.severity ?? 'Moderate');
+
+  String get _spreadRisk => _isHealthy
+      ? 'None'
+      : _isUnclear
+          ? 'Low'
+          : (diseaseRisk?.level ?? 'High');
+
+  String get _treatment {
+    final List treatmentList = (result['treatment'] as List?) ?? [];
+    if (treatmentList.isNotEmpty) {
+      return treatmentList.join('\n• ');
+    }
+    if (_isHealthy) {
+      return 'No treatment required. Your crop is in good health! Continue regular irrigation and balanced NPK nutrition.';
+    }
+    if (_isUnclear) {
+      return 'No treatment suggested. The model cannot reliably identify a plant disease on this image. Please retake a clear photo of an affected crop leaf.';
+    }
+    return advisory?.diseaseControl ??
+        advisory?.recommendation ??
+        'Monitor crop closely and consult an agricultural extension specialist.';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,84 +96,155 @@ class ResultScreen extends StatelessWidget {
                   crop: _crop,
                   disease: _disease,
                   confidence: _confidence,
+                  isUnclear: _isUnclear,
+                  isHealthy: _isHealthy,
                 ),
                 const SizedBox(height: 56),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StatTile(
-                        icon: Icons.thermostat,
-                        iconColor: AppColors.secondary,
-                        label: 'Severity',
-                        value: _severityLabel,
-                      ),
+                if (_isUnclear) ...[
+                  _SectionCard(
+                    icon: Icons.help_outline,
+                    iconColor: AppColors.warning,
+                    title: 'Image Unclear or Not a Crop Leaf',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          result['warning']?.toString() ??
+                              'The model could not identify a clear crop disease with sufficient confidence.',
+                          style: AppTextStyles.bodyMd(),
+                        ),
+                        const SizedBox(height: 12),
+                        const _BulletLine('Photo may be blurry, out of focus, or in low lighting.'),
+                        const _BulletLine('Subject may not be one of the 14 supported crops.'),
+                        const _BulletLine('Non-leaf surface or background was detected.'),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.lightbulb_outline, color: AppColors.primary, size: 20),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Guidance: Hold camera 15-20cm from an affected crop leaf in natural daylight and tap to focus.',
+                                  style: AppTextStyles.labelMd(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _StatTile(
-                        icon: Icons.trending_up,
-                        iconColor: AppColors.error,
-                        label: 'Spread Risk',
-                        value: _spreadRisk,
-                        valueColor: AppColors.error,
-                        tint: true,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                _SectionCard(
-                  icon: Icons.healing_outlined,
-                  iconColor: AppColors.primary,
-                  title: 'Immediate Treatment',
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                ] else if (_isHealthy) ...[
+                  Row(
                     children: [
-                      Text(_treatment, style: AppTextStyles.bodyMd()),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        children: ['Tricyclazole', 'Isoprothiolane']
-                            .map((chip) => Chip(
-                                  label: Text(chip, style: AppTextStyles.labelMd()),
-                                  backgroundColor: AppColors.surface,
-                                  side: BorderSide(color: AppColors.outlineVariant),
-                                ))
+                      Expanded(
+                        child: _StatTile(
+                          icon: Icons.check_circle_outline,
+                          iconColor: AppColors.primary,
+                          label: 'Foliage Health',
+                          value: '100% Healthy',
+                          valueColor: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _StatTile(
+                          icon: Icons.shield_outlined,
+                          iconColor: AppColors.primary,
+                          label: 'Pathogen Risk',
+                          value: 'Zero Detected',
+                          valueColor: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _SectionCard(
+                    icon: Icons.eco_outlined,
+                    iconColor: AppColors.primary,
+                    title: 'Crop Health Summary',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          result['description']?.toString() ??
+                              'This leaf exhibits healthy tissue with normal coloration and zero pathogen symptoms.',
+                          style: AppTextStyles.bodyMd(),
+                        ),
+                        const SizedBox(height: 10),
+                        const _BulletLine('Maintain standard irrigation and balanced fertilizer schedule.'),
+                        const _BulletLine('Inspect weekly to ensure continuous foliage protection.'),
+                      ],
+                    ),
+                  ),
+                ] else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatTile(
+                          icon: Icons.thermostat,
+                          iconColor: AppColors.secondary,
+                          label: 'Severity',
+                          value: _severityLabel,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _StatTile(
+                          icon: Icons.trending_up,
+                          iconColor: AppColors.error,
+                          label: 'Spread Risk',
+                          value: _spreadRisk,
+                          valueColor: AppColors.error,
+                          tint: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _SectionCard(
+                    icon: Icons.healing_outlined,
+                    iconColor: AppColors.primary,
+                    title: 'Immediate Treatment',
+                    child: Text(_treatment, style: AppTextStyles.bodyMd()),
+                  ),
+                  const SizedBox(height: 12),
+                  if (((result['symptoms'] as List?) ?? []).isNotEmpty) ...[
+                    _SectionCard(
+                      icon: Icons.search,
+                      iconColor: AppColors.onSurfaceVariant,
+                      title: 'Observed Symptoms',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: ((result['symptoms'] as List?) ?? [])
+                            .map((s) => _BulletLine(s.toString()))
                             .toList(),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                _SectionCard(
-                  icon: Icons.search,
-                  iconColor: AppColors.onSurfaceVariant,
-                  title: 'Observed Symptoms',
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      _BulletLine('Spindle-shaped lesions with gray centers.'),
-                      _BulletLine('Brown to reddish-brown margins on leaves.'),
-                      _BulletLine('Stunted growth in severely affected areas.'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                _SectionCard(
-                  icon: Icons.shield_outlined,
-                  iconColor: AppColors.onSurfaceVariant,
-                  title: 'Future Prevention',
-                  child: Text(
-                    advisory?.recommendation.isNotEmpty == true
-                        ? advisory!.recommendation
-                        : 'Use resistant varieties for next planting. Manage water effectively to avoid prolonged dew periods. Balance fertilizer usage, avoiding excessive nitrogen.',
-                    style: AppTextStyles.bodyMd(),
-                  ),
-                ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (((result['prevention'] as List?) ?? []).isNotEmpty) ...[
+                    _SectionCard(
+                      icon: Icons.shield_outlined,
+                      iconColor: AppColors.onSurfaceVariant,
+                      title: 'Future Prevention',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: ((result['prevention'] as List?) ?? [])
+                            .map((p) => _BulletLine(p.toString()))
+                            .toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ],
                 const SizedBox(height: 12),
 
                 Container(
@@ -293,12 +396,16 @@ class _HeroWithConfidenceCard extends StatelessWidget {
   final String crop;
   final String disease;
   final double confidence;
+  final bool isUnclear;
+  final bool isHealthy;
 
   const _HeroWithConfidenceCard({
     required this.image,
     required this.crop,
     required this.disease,
     required this.confidence,
+    this.isUnclear = false,
+    this.isHealthy = false,
   });
 
   @override

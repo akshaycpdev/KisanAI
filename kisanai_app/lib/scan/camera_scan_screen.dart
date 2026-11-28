@@ -192,9 +192,14 @@ class _CameraScanScreenState extends State<CameraScanScreen>
       height: cropH.round(),
     );
 
+    // Resize cropped leaf to 600px max so it uploads in 0.1s instead of 15s
+    final optimized = (cropped.width > 600 || cropped.height > 600)
+        ? img.copyResize(cropped, width: 600, height: 600)
+        : cropped;
+
     final dir = await getTemporaryDirectory();
     final outPath = '${dir.path}/scan_${DateTime.now().millisecondsSinceEpoch}.jpg';
-    final outFile = File(outPath)..writeAsBytesSync(img.encodeJpg(cropped, quality: 90));
+    final outFile = File(outPath)..writeAsBytesSync(img.encodeJpg(optimized, quality: 80));
     return outFile;
   }
 

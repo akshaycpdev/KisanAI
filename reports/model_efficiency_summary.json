@@ -1,0 +1,26 @@
+{
+  "architecture": "EfficientNet-B0 (Custom 38-class KISANAI Classifier)",
+  "input_resolution": "3 x 224 x 224 px",
+  "total_parameters": 4056226,
+  "trainable_parameters": 4056226,
+  "backbone_parameters": 4007548,
+  "classifier_parameters": 48678,
+  "model_size_mb": 15.76,
+  "flops_gflops": 0.39,
+  "cpu_latency_ms": {
+    "mean": 18.77,
+    "std": 1.76,
+    "p95": 20.44,
+    "fps": 53.3
+  },
+  "gpu_latency_ms": {
+    "mean": 6.46,
+    "std": 0.56,
+    "p95": 7.4,
+    "fps": 154.9
+  },
+  "best_val_accuracy": 99.24,
+  "final_val_accuracy": 99.01,
+  "min_val_loss": 0.0269,
+  "final_val_loss": 0.0345
+}

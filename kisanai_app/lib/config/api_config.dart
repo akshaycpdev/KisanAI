@@ -50,4 +50,8 @@ class ApiConfig {
   // name/email/phone — see backend/api/auth.py.
   static const String authRegisterEndpoint = "$baseUrl/auth/register";
   static const String authLoginEndpoint = "$baseUrl/auth/login";
+
+  // Satellite (Agromonitoring polygons & imagery)
+  static const String satellitePolygonsEndpoint = "$baseUrl/satellite/polygons";
+  static const String satelliteImageryEndpoint = "$baseUrl/satellite/imagery";
 }
