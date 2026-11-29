@@ -54,6 +54,44 @@ def check_foliar_presence(image: Image.Image) -> float:
     return float(plant_pixels.mean())
 
 
+def auto_crop_leaf(image: Image.Image, padding: float = 0.08):
+    """
+    Finds the bounding box of dominant plant/leaf tissue in the image
+    and crops tightly to it, eliminating browser borders, monitor bezels,
+    toolbars, or tabletop backgrounds.
+    Returns (cropped_image, was_cropped).
+    """
+    w, h = image.size
+    small = image.convert("RGB").resize((160, 160))
+    arr = np.asarray(small).astype("float32") / 255.0
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+
+    # Foliar mask (green or chlorotic/necrotic plant tissue)
+    is_green = (g > r * 0.96) & (g > b * 1.02) & (g > 0.08)
+    is_warm_plant = (r > b * 1.15) & (g > b * 1.05) & (g > 0.12) & (r > 0.15) & (r < 0.95)
+    foliar_mask = is_green | is_warm_plant
+
+    mean_foliar = float(foliar_mask.mean())
+    if 0.03 <= mean_foliar <= 0.85:
+        rows = np.any(foliar_mask, axis=1)
+        cols = np.any(foliar_mask, axis=0)
+        rmin, rmax = np.where(rows)[0][[0, -1]]
+        cmin, cmax = np.where(cols)[0][[0, -1]]
+
+        scale_y = h / 160.0
+        scale_x = w / 160.0
+
+        y1 = max(0, int((rmin - padding * 160) * scale_y))
+        y2 = min(h, int((rmax + padding * 160) * scale_y))
+        x1 = max(0, int((cmin - padding * 160) * scale_x))
+        x2 = min(w, int((cmax + padding * 160) * scale_x))
+
+        if (x2 - x1) >= 64 and (y2 - y1) >= 64:
+            return image.crop((x1, y1, x2, y2)), True
+
+    return image, False
+
+
 def check_non_plant_artifacts(image: Image.Image) -> float:
     """
     Returns the fraction of pixels [0.0 - 1.0] matching synthetic or vehicular artifacts:

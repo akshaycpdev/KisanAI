@@ -74,7 +74,7 @@ async def predict(file: UploadFile = File(...)):
     top_pred = predictions[0]
 
     logger.info(
-        f"[predict] Evaluated image: valid={is_valid_crop}, "
+        f"[predict] Evaluated image: valid={is_valid_crop}, cropped={details.get('was_cropped', False)}, "
         f"crop={details['top_crop']} ({details['top_crop_prob']}%), "
         f"logit={details['max_logit']}, norm={details['feat_norm']}, "
         f"plant_frac={details['plant_fraction']}"

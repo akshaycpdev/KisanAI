@@ -19,6 +19,7 @@ if str(ROOT) not in sys.path:
 from model_loader import load_class_map, load_model
 from transforms import get_val_transforms, preprocess_for_inference
 from utils.leaf_check import (
+    auto_crop_leaf,
     check_foliar_presence,
     check_non_plant_artifacts,
     compute_chlorophyll_ratio,
@@ -79,17 +80,25 @@ class Predictor:
     def predict_detailed(self, image: Image.Image, top_k: int = 3):
         """
         Comprehensive two-stage evaluation:
-        1. Biological & foliar presence verification (rules out cars, bikes, metal, asphalt)
-        2. Neural feature space OOD & energy evaluation (rules out non-plant objects)
-        3. Crop-level hierarchical consensus aggregation
+        1. Foliar Saliency Auto-Crop: automatically isolates the leaf blade from
+           browser windows, monitor borders, or table backgrounds.
+        2. Biological & foliar presence verification (rules out cars, bikes, metal, asphalt).
+        3. Neural feature space OOD & energy evaluation (rules out non-plant objects).
+        4. Crop-level hierarchical consensus aggregation.
         """
-        # 1. Biological foliar presence check
-        plant_frac = check_foliar_presence(image)
-        non_plant_frac = check_non_plant_artifacts(image)
-        green_ratio = compute_chlorophyll_ratio(image)
+        # Step 0: Check raw non-plant artifacts to catch vehicles/roads before cropping
+        raw_non_plant_frac = check_non_plant_artifacts(image)
 
-        # 2. Extract deep representations
-        preprocessed = preprocess_for_inference(image, self.image_size)
+        # Step 1: Auto-crop to the leaf region if surrounded by margins/toolbars/monitor frame
+        eval_image, was_cropped = auto_crop_leaf(image)
+
+        # Step 2: Biological foliar presence check on the leaf region
+        plant_frac = check_foliar_presence(eval_image)
+        non_plant_frac = check_non_plant_artifacts(eval_image)
+        green_ratio = compute_chlorophyll_ratio(eval_image)
+
+        # Step 3: Extract deep neural representations
+        preprocessed = preprocess_for_inference(eval_image, self.image_size)
         tensor = self.transform(preprocessed).unsqueeze(0).to(self.device)
 
         with torch.no_grad():
@@ -102,7 +111,7 @@ class Predictor:
         energy = -float(torch.logsumexp(logits, dim=0).item())
         probabilities = F.softmax(logits, dim=0)
 
-        # 3. Crop-level probability aggregation
+        # Step 4: Crop-level probability aggregation
         crop_probs = {}
         for idx, prob in enumerate(probabilities):
             crop = self.idx_to_crop.get(idx, "Unknown")
@@ -124,41 +133,44 @@ class Predictor:
                 "confidence": round(confidence, 2),
             })
 
-        # 4. Dual-branch calibrated leaf validation:
-        # Branch A: Real chlorophyll green vegetative leaf
+        # Step 5: Dual-branch calibrated leaf validation:
+        # Branch A: Real vegetative green leaf (field camera, mobile screen, or Google image)
         is_green_leaf = (
-            green_ratio >= 0.04
+            green_ratio >= 0.035
             and non_plant_frac < 0.50
-            and feat_norm >= 16.0
-            and max_logit >= 3.6
+            and raw_non_plant_frac < 0.55
+            and feat_norm >= 14.0
+            and max_logit >= 2.2
             and top_crop_prob >= 0.35
         )
 
         # Branch B: Diseased/chlorotic/necrotic leaf (blight/rust/scorch) with high-confidence neural foliar activations
         is_diseased_leaf = (
-            plant_frac >= 0.04
-            and non_plant_frac < 0.65
-            and feat_norm >= 17.0
-            and max_logit >= 5.2
-            and energy <= -5.2
-            and top_crop_prob >= 0.45
+            plant_frac >= 0.05
+            and non_plant_frac < 0.55
+            and raw_non_plant_frac < 0.55
+            and feat_norm >= 16.0
+            and max_logit >= 3.5
+            and energy <= -3.5
+            and top_crop_prob >= 0.40
         )
 
         is_valid_crop = is_green_leaf or is_diseased_leaf
 
         rejection_reason = None
         if not is_valid_crop:
-            if green_ratio < 0.04 and plant_frac < 0.04:
-                rejection_reason = "No biological plant foliage or chlorophyll detected"
-            elif non_plant_frac >= 0.50:
+            if raw_non_plant_frac >= 0.55 or non_plant_frac >= 0.50:
                 rejection_reason = "Dominated by synthetic, metallic, vehicle, or asphalt artifacts"
-            elif feat_norm < 16.0 or max_logit < 3.6:
+            elif green_ratio < 0.035 and plant_frac < 0.05:
+                rejection_reason = "No biological plant foliage or chlorophyll detected"
+            elif feat_norm < 14.0 or max_logit < 2.2:
                 rejection_reason = "Image features do not match agricultural plant leaves"
             else:
                 rejection_reason = "Unrecognized or non-crop object"
 
         return {
             "is_valid_crop": is_valid_crop,
+            "was_cropped": was_cropped,
             "top_crop": top_crop,
             "top_crop_prob": round(top_crop_prob * 100, 2),
             "top_predictions": predictions,
