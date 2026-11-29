@@ -46,8 +46,7 @@ class ResultScreen extends StatelessWidget {
       (result['low_confidence'] == true) ||
       _crop.toLowerCase().contains('unknown') ||
       _crop.toLowerCase().contains('unclear') ||
-      _disease.toLowerCase().contains('unclear') ||
-      _confidence < 50.0;
+      _disease.toLowerCase().contains('unclear');
 
   bool get _isHealthy => _disease.toLowerCase() == 'healthy';
 

@@ -65,50 +65,70 @@ async def predict(file: UploadFile = File(...)):
     # Measure inference time
     start = time.perf_counter()
 
-    # Get top-3 predictions
-    predictions = predictor.predict(image, top_k=3)
+    # Run two-stage detailed leaf validation & inference
+    details = predictor.predict_detailed(image, top_k=3)
+    predictions = details["top_predictions"]
     elapsed = (time.perf_counter() - start) * 1000
 
-    # Use the top prediction
-    result = predictions[0]
-    top3_confidences = [p["confidence"] for p in predictions]
+    is_valid_crop = details["is_valid_crop"]
+    top_pred = predictions[0]
 
-    logger.info(f"[predict] Top-3 predictions: {top3_confidences}")
+    logger.info(
+        f"[predict] Evaluated image: valid={is_valid_crop}, "
+        f"crop={details['top_crop']} ({details['top_crop_prob']}%), "
+        f"logit={details['max_logit']}, norm={details['feat_norm']}, "
+        f"plant_frac={details['plant_fraction']}"
+    )
 
-    # Check if the model is uncertain or image is not a recognizable leaf
-    gap = result["confidence"] - (predictions[1]["confidence"] if len(predictions) > 1 else 0)
-    if result["confidence"] < MIN_PREDICTION_CONFIDENCE or (gap < 8.0 and result["confidence"] < 65.0):
-        logger.warning(f"[predict] Model uncertain or non-leaf: confidence={result['confidence']:.1f}%, gap={gap:.1f}%")
-        result["low_confidence"] = True
-        result["warning"] = "Image is unclear, blurry, or does not contain a recognizable crop leaf. Please hold the camera 15-20cm away from an affected leaf in steady daylight."
-        result["crop"] = "Unknown / Non-Crop"
-        result["disease"] = "Unclear / Non-Leaf Image"
-        info = {
-            "description": "The AI model is uncertain about this image. It does not match standard foliar patterns for any of the 14 supported agricultural crops.",
-            "symptoms": ["No identifiable crop leaf symptoms"],
-            "treatment": ["No chemical treatment needed. Retake a focused photo of a crop leaf."],
+    if not is_valid_crop:
+        logger.warning(
+            f"[predict] Rejected non-leaf or non-crop image: "
+            f"reason={details['rejection_reason']}, "
+            f"top_pred={top_pred['crop']}/{top_pred['disease']} ({top_pred['confidence']}%)"
+        )
+        result = {
+            "crop": "Unknown / Non-Crop",
+            "disease": "Unclear / Non-Leaf Image",
+            "confidence": 0.0,
+            "low_confidence": True,
+            "warning": (
+                f"Non-crop or unrecognized object detected ({details['rejection_reason']}). "
+                "Please hold the camera 15-20cm away from an affected crop leaf in steady daylight."
+            ),
+            "description": (
+                "The AI model detected a non-plant object, vehicle, or non-crop surface. "
+                "KISANAI strictly analyzes agricultural crop leaves to prevent false reports."
+            ),
+            "symptoms": ["No identifiable crop leaf foliar symptoms."],
+            "treatment": ["No chemical treatment needed. This is not an agricultural crop leaf."],
             "prevention": ["Ensure the crop leaf is centered and clearly focused in good lighting."],
         }
-    elif result["disease"].lower() == "healthy":
-        result["low_confidence"] = False
-        result["warning"] = None
-        info = {
-            "description": f"This {result['crop']} leaf is healthy with normal green pigmentation and no visible foliar lesions.",
+    elif top_pred["disease"].lower() == "healthy":
+        result = {
+            "crop": top_pred["crop"],
+            "disease": top_pred["disease"],
+            "confidence": top_pred["confidence"],
+            "low_confidence": False,
+            "warning": None,
+            "description": f"This {top_pred['crop']} leaf is healthy with normal green pigmentation and no visible foliar lesions.",
             "symptoms": ["Normal, healthy leaf tissue"],
             "treatment": ["No treatment required. Continue regular irrigation and balanced NPK nutrition."],
             "prevention": ["Maintain routine crop monitoring and field sanitation."],
         }
     else:
-        result["low_confidence"] = False
-        result["warning"] = None
+        result = {
+            "crop": top_pred["crop"],
+            "disease": top_pred["disease"],
+            "confidence": top_pred["confidence"],
+            "low_confidence": False,
+            "warning": None,
+        }
         # Get disease information from knowledge base
         info = knowledge.get(
             result["crop"],
             result["disease"],
         )
-
-    # Merge prediction with knowledge base
-    result.update(info)
+        result.update(info)
 
     # Add inference time and top-3 predictions
     result["inference_ms"] = round(elapsed, 2)
