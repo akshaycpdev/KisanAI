@@ -9,8 +9,6 @@ class HistoryService {
 
   /// Save one prediction
   static Future<void> savePrediction(HistoryModel prediction) async {
-    final prefs = await SharedPreferences.getInstance();
-
     final history = await getHistory();
 
     history.insert(0, prediction);

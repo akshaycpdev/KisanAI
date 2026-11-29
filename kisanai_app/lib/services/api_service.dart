@@ -59,7 +59,7 @@ class ApiService {
     try {
       final response = await http
           .get(Uri.parse(ApiConfig.healthEndpoint))
-          .timeout(const Duration(seconds: 5));
+          .timeout(const Duration(seconds: 40));
       return response.statusCode == 200;
     } catch (_) {
       return false;

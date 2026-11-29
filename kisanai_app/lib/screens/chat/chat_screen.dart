@@ -185,20 +185,27 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
         confidence: widget.confidence,
       );
 
+      if (!mounted) return;
       setState(() {
         messages.add(ChatMessage(message: reply, isUser: false));
       });
 
       scrollBottom();
-      await speak(reply);
+      try {
+        await speak(reply);
+      } catch (_) {}
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        messages.add(ChatMessage(message: "Error : $e", isUser: false));
+        messages.add(ChatMessage(
+          message: "Error: ${e.toString().replaceFirst('Exception: ', '')}",
+          isUser: false,
+        ));
       });
+    } finally {
+      if (mounted) setState(() => loading = false);
+      scrollBottom();
     }
-
-    setState(() => loading = false);
-    scrollBottom();
   }
 
   /// Tapping the mic:

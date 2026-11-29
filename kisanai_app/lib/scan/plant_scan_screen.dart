@@ -78,19 +78,24 @@ class _PlantScanScreenState extends State<PlantScanScreen> {
     setState(() => _analyzing = true);
 
     try {
-      // 1. Fast AI Prediction
-      final response = await ApiService.predict(_selectedImage!.path);
-      final confidence = (response['confidence'] as num).toDouble();
+      // 1. Kick off prediction and location simultaneously in parallel
+      final predictFuture = ApiService.predict(_selectedImage!.path);
+      final locationFuture = LocationService.getLocation(timeout: const Duration(seconds: 4));
 
-      // 2. Fetch location/weather with strict 2s timeout so GPS never blocks the user
+      // Wait for AI prediction
+      final response = await predictFuture;
+      final confidence = (response['confidence'] as num?)?.toDouble() ?? 0.0;
+
+      // 2. Fetch location/weather safely without blocking
       WeatherModel? weather;
       List<CropRecommendationModel> recommendedCrops = [];
       DiseaseRiskModel? diseaseRisk;
 
       try {
-        final location = await LocationService.getLocation().timeout(const Duration(seconds: 2), onTimeout: () => null);
+        final location = await locationFuture.timeout(const Duration(seconds: 2), onTimeout: () => null);
         if (location != null) {
-          weather = await WeatherService.getWeather(location.latitude, location.longitude).timeout(const Duration(seconds: 2), onTimeout: () => null);
+          weather = await WeatherService.getWeather(location.latitude, location.longitude)
+              .timeout(const Duration(seconds: 3), onTimeout: () => null);
           if (weather != null) {
             recommendedCrops = CropRecommendationService.recommend(weather.temperature, weather.humidity);
             diseaseRisk = DiseaseRiskService.calculate(
@@ -105,22 +110,26 @@ class _PlantScanScreenState extends State<PlantScanScreen> {
       final severity = SeverityService.getSeverity(confidence);
 
       // 3. Save prediction in background (non-blocking)
-      HistoryService.savePrediction(
-        HistoryModel(
-          crop: response['crop'] ?? 'Unknown',
-          disease: response['disease'] ?? 'Unknown',
-          confidence: confidence,
-          imagePath: _selectedImage!.path,
-          date: DateTime.now().toString(),
-        ),
-      );
+      try {
+        HistoryService.savePrediction(
+          HistoryModel(
+            crop: response['crop'] ?? 'Unknown',
+            disease: response['disease'] ?? 'Unknown',
+            confidence: confidence,
+            imagePath: _selectedImage!.path,
+            date: DateTime.now().toString(),
+          ),
+        );
+      } catch (_) {}
 
-      // 4. Start voice readout non-blocking so screen opens instantly
-      TTSService.speak(
-        crop: response['crop'],
-        disease: response['disease'],
-        confidence: confidence,
-      );
+      // 4. Start voice readout non-blocking (safely guarded)
+      try {
+        TTSService.speak(
+          crop: response['crop'] ?? 'Crop',
+          disease: response['disease'] ?? 'Disease',
+          confidence: confidence,
+        );
+      } catch (_) {}
 
       if (!mounted) return;
       Navigator.push(
@@ -139,10 +148,20 @@ class _PlantScanScreenState extends State<PlantScanScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          duration: const Duration(seconds: 5),
+          action: SnackBarAction(
+            label: 'Retry',
+            textColor: Colors.white,
+            onPressed: _analyze,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _analyzing = false);
     }
-
-    if (mounted) setState(() => _analyzing = false);
   }
 
   @override

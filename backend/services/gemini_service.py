@@ -10,6 +10,7 @@ client = OpenAI(
 )
 
 MODEL = "openai/gpt-oss-120b"
+FALLBACK_MODEL = "openai/gpt-oss-20b"
 
 
 class GeminiService:
@@ -52,24 +53,24 @@ Farmer Question:
 {question}
 """
 
-        try:
-            response = client.chat.completions.create(
-                model=MODEL,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "You are an expert agriculture assistant."
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-                temperature=0.3,
-            )
+        for selected_model in [MODEL, FALLBACK_MODEL]:
+            try:
+                response = client.chat.completions.create(
+                    model=selected_model,
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": "You are an expert agriculture assistant."
+                        },
+                        {
+                            "role": "user",
+                            "content": prompt
+                        }
+                    ],
+                    temperature=0.3,
+                )
+                return response.choices[0].message.content
+            except Exception as e:
+                print(f"Groq Error ({selected_model}):", e)
 
-            return response.choices[0].message.content
-
-        except Exception as e:
-            print("Groq Error:", e)
-            return "Sorry, AI service is temporarily unavailable."
+        return "Sorry, AI service is temporarily unavailable. Please try again shortly."

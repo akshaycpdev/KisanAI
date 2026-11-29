@@ -457,18 +457,42 @@ class _HeroWithConfidenceCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('CROP: ${crop.toUpperCase()}', style: AppTextStyles.labelMd().copyWith(letterSpacing: 1)),
-                            const SizedBox(height: 4),
-                            Text('Disease: $disease', style: AppTextStyles.titleLg().copyWith(fontWeight: FontWeight.w600)),
-                          ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isUnclear ? 'UNCLEAR IMAGE' : 'CROP: ${crop.toUpperCase()}',
+                                style: AppTextStyles.labelMd().copyWith(letterSpacing: 1),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                isUnclear ? 'No Disease Detected' : 'Disease: $disease',
+                                style: AppTextStyles.titleLg().copyWith(fontWeight: FontWeight.w600),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.all(8),
-                          decoration: const BoxDecoration(color: AppColors.errorContainer, shape: BoxShape.circle),
-                          child: const Icon(Icons.warning_rounded, color: AppColors.onErrorContainer, size: 20),
+                          decoration: BoxDecoration(
+                            color: isHealthy
+                                ? AppColors.primaryContainer
+                                : (isUnclear ? AppColors.surfaceVariant : AppColors.errorContainer),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isHealthy
+                                ? Icons.check_circle
+                                : (isUnclear ? Icons.help_outline : Icons.warning_rounded),
+                            color: isHealthy
+                                ? AppColors.onPrimaryContainer
+                                : (isUnclear ? AppColors.onSurfaceVariant : AppColors.onErrorContainer),
+                            size: 20,
+                          ),
                         ),
                       ],
                     ),

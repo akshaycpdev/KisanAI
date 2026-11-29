@@ -34,11 +34,9 @@ Future<http.Response> guardedHttp(
   Future<http.Response> Function() request, {
   // Render's free/lower instance tiers spin the service down when idle and
   // can take 20-50+ seconds to cold-start again (loading Python, torch,
-  // torchvision, and the model). A short timeout here fails every request
-  // that happens to arrive during that wake-up window even though the
-  // backend is perfectly healthy once warm - see SplashScreen's warm-up
-  // ping, which tries to absorb this cost before the user needs anything.
-  Duration timeout = const Duration(seconds: 45),
+  // torchvision, and the model). A 70s timeout absorbs this wake-up window
+  // safely so calls succeed even during cold start.
+  Duration timeout = const Duration(seconds: 70),
 }) async {
   try {
     return await request().timeout(timeout);
@@ -55,7 +53,7 @@ Future<http.Response> guardedHttp(
 /// `http.MultipartRequest.send()`), which return a [http.StreamedResponse].
 Future<http.StreamedResponse> guardedHttpStream(
   Future<http.StreamedResponse> Function() request, {
-  Duration timeout = const Duration(seconds: 60),
+  Duration timeout = const Duration(seconds: 75),
 }) async {
   try {
     return await request().timeout(timeout);
